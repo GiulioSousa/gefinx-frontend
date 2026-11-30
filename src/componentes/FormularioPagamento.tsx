@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import type { Categoria, Conta, DespesaPlanejada } from '../tipos'
 import type { DadosPagamento } from '../api/planejamentoApi'
 import { ErroDeFormulario } from '../api/erros'
@@ -9,11 +9,15 @@ const CAMPO =
   'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 interface FormularioPagamentoProps {
-  despesa: DespesaPlanejada
+  despesa: Pick<DespesaPlanejada, 'descricao' | 'valor' | 'parcela' | 'totalDeParcelas'>
   /** O dia que o servidor considera hoje, e não o do aparelho: é o mesmo dia do plano. */
   hoje: string
   categorias: Categoria[]
   contas: Conta[]
+  /** A categoria que já vem escolhida, como a da fração anterior do dízimo. */
+  categoriaInicial?: number
+  /** O aviso abaixo dos campos; sem ele, o do pagamento de despesa planejada. */
+  aviso?: ReactNode
   aoSalvar: (dados: DadosPagamento) => Promise<void>
   aoCancelar: () => void
 }
@@ -23,14 +27,23 @@ interface FormularioPagamentoProps {
  * data continuam editáveis: paga-se às vezes um pouco diferente do previsto, e em outro dia.
  * O tipo não aparece — é sempre despesa.
  */
-export function FormularioPagamento({ despesa, hoje, categorias, contas, aoSalvar, aoCancelar }: FormularioPagamentoProps) {
+export function FormularioPagamento({
+  despesa,
+  hoje,
+  categorias,
+  contas,
+  categoriaInicial,
+  aviso,
+  aoSalvar,
+  aoCancelar,
+}: FormularioPagamentoProps) {
   // A parcela vai na descrição, para a transação dizer qual foi paga: "Notebook (2/6)".
   const [descricao, setDescricao] = useState(
     despesa.totalDeParcelas !== null ? `${despesa.descricao} (${despesa.parcela}/${despesa.totalDeParcelas})` : despesa.descricao,
   )
   const [centavos, setCentavos] = useState(Math.round(despesa.valor * 100))
   const [dataTransacao, setDataTransacao] = useState(hoje)
-  const [categoriaId, setCategoriaId] = useState<number | ''>('')
+  const [categoriaId, setCategoriaId] = useState<number | ''>(categoriaInicial ?? '')
   // Como no formulário de transação: com uma conta só não há escolha a fazer, e com duas ou
   // mais escolher pelo usuário lançaria o pagamento na conta errada em silêncio.
   const [contaId, setContaId] = useState<number | ''>(contas.length === 1 ? contas[0].id : '')
@@ -133,8 +146,12 @@ export function FormularioPagamento({ despesa, hoje, categorias, contas, aoSalva
       </div>
 
       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        O pagamento entra como despesa em Transações, e a despesa sai do planejamento. Para desfazer, exclua a
-        transação: a despesa volta.
+        {aviso ?? (
+          <>
+            O pagamento entra como despesa em Transações, e a despesa sai do planejamento. Para desfazer, exclua a
+            transação: a despesa volta.
+          </>
+        )}
       </p>
 
       {erro && !temErroDeCampo && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}

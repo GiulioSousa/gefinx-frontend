@@ -152,12 +152,65 @@ export type SituacaoDaDespesa =
  * sem dia de trabalho. Nas três últimas, o que falta entra inteiro na meta, como `pendente` do
  * plano, e o `porDia` das seguintes já o desconta.
  */
-export interface ItemDoPlanejamento extends DespesaPlanejada {
+export interface CalculoDoPlano {
+  valor: number
   acumulado: number
   falta: number
   diasDeTrabalho: number
   porDia: number | null
   situacao: SituacaoDaDespesa
+}
+
+export interface ItemDoPlanejamento extends DespesaPlanejada, CalculoDoPlano {
+  dizimo: null
+}
+
+/**
+ * O dízimo de um mês dentro do plano: disputa o saldo como uma despesa, com o restante como
+ * `valor` e o último dia do mês como prazo. Não tem id — não é guardado, é calculado — e
+ * `dizimo` é o mês, "2026-12", que liga o item ao detalhe em `Planejamento.dizimos`.
+ */
+export interface ItemDoDizimo extends CalculoDoPlano {
+  id: null
+  descricao: string
+  prazo: string
+  recorrencia: null
+  parcela: null
+  totalDeParcelas: null
+  etiquetaIds: number[]
+  dizimo: string
+}
+
+/** Uma fração paga do dízimo: uma transação de despesa, que excluir desfaz. */
+export interface FracaoDoDizimo {
+  transacaoId: number
+  valor: number
+  data: string
+  conta: string | null
+  categoria: string | null
+}
+
+/**
+ * Um mês de dízimo: `receitas − deducoes = base`, e 10% dela é o `devido`. `restante` é o
+ * devido menos o `pago`, e não fica negativo: o que passa do devido é oferta.
+ */
+export interface DizimoDoMes {
+  mes: string
+  descricao: string
+  prazo: string
+  receitas: number
+  deducoes: number
+  base: number
+  devido: number
+  pago: number
+  restante: number
+  pagamentos: FracaoDoDizimo[]
+}
+
+/** A configuração: `inicio` ("2026-12") nulo quando não está ativo, e as categorias que descontam. */
+export interface ConfiguracaoDoDizimo {
+  inicio: string | null
+  categorias: { id: number; nome: string; deduzida: boolean }[]
 }
 
 /** O que se gastou numa categoria nos 30 dias, em quantos dias distintos, e a média por esses dias. */
@@ -195,6 +248,9 @@ export interface CustoDiario {
  *
  * `folgaDeHoje` é o motivo de hoje não contar como dia de trabalho — "Domingo", o nome do
  * feriado, a descrição do período —, e nulo quando conta.
+ *
+ * `itens` mistura despesas e meses de dízimo com restante, na ordem do prazo: `dizimo` nulo
+ * é despesa.
  */
 export interface Planejamento {
   hoje: string
@@ -205,7 +261,9 @@ export interface Planejamento {
   custoDiario: CustoDiario | null
   prazoDecisivo: string | null
   folgaDeHoje: string | null
-  itens: ItemDoPlanejamento[]
+  itens: (ItemDoPlanejamento | ItemDoDizimo)[]
+  /** O mês de hoje, quitado ou não, e os anteriores com restante. Vazio sem o dízimo ativo. */
+  dizimos: DizimoDoMes[]
 }
 
 /** Uma categoria de despesa, e se o gasto dela entra no custo diário da meta. */

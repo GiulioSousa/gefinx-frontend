@@ -1,5 +1,5 @@
 import { clienteApi } from './clienteApi'
-import type { CalendarioDoAno, CategoriaDoPlanejamento, ContaDoPlanejamento, CorDaEtiqueta, DesfechoDaProxima, DespesaPaga, DespesaPlanejada, Etiqueta, Pagina, PeriodoSemTrabalho, Planejamento, Recorrencia } from '../tipos'
+import type { CalendarioDoAno, CategoriaDoPlanejamento, ConfiguracaoDoDizimo, ContaDoPlanejamento, CorDaEtiqueta, DesfechoDaProxima, DespesaPaga, DespesaPlanejada, Etiqueta, Pagina, PeriodoSemTrabalho, Planejamento, Recorrencia } from '../tipos'
 
 export interface DadosDespesaPlanejada {
   descricao: string
@@ -95,6 +95,28 @@ export async function listarCategoriasDoPlanejamento(): Promise<CategoriaDoPlane
 export async function definirCategoriasDoCustoDiario(categoriasDoCustoDiario: number[]): Promise<CategoriaDoPlanejamento[]> {
   const { data } = await clienteApi.put<CategoriaDoPlanejamento[]>('/planejamento/categorias', { categoriasDoCustoDiario })
   return data
+}
+
+export async function buscarConfiguracaoDoDizimo(): Promise<ConfiguracaoDoDizimo> {
+  const { data } = await clienteApi.get<ConfiguracaoDoDizimo>('/planejamento/dizimo')
+  return data
+}
+
+/** A configuração inteira: `inicio` ("2026-12") nulo desativa, e as frações ficam guardadas. */
+export async function configurarDizimo(inicio: string | null, categoriasDeduzidas: number[]): Promise<ConfiguracaoDoDizimo> {
+  const { data } = await clienteApi.put<ConfiguracaoDoDizimo>('/planejamento/dizimo', { inicio, categoriasDeduzidas })
+  return data
+}
+
+/** Uma fração do dízimo do mês. Acima do restante é aceito: a sobra fica como oferta. */
+export async function pagarDizimo(mes: string, dados: DadosPagamento): Promise<number> {
+  const { data } = await clienteApi.post<{ transacaoId: number }>(`/planejamento/dizimo/${mes}/pagamentos`, dados)
+  return data.transacaoId
+}
+
+/** Exclui a transação da fração, e o mês volta a dever o que ela pagava. */
+export async function desfazerFracaoDoDizimo(transacaoId: number): Promise<void> {
+  await clienteApi.delete(`/planejamento/dizimo/pagamentos/${transacaoId}`)
 }
 
 export async function buscarCalendario(ano: number): Promise<CalendarioDoAno> {

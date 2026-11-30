@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useConfirmacao, useEscolha } from '../contextos/ContextoConfirmacao'
-import type { Categoria, CategoriaDoPlanejamento, Conta, ContaDoPlanejamento, Etiqueta, ItemDoPlanejamento, Planejamento as Plano, Recorrencia, SituacaoDaDespesa } from '../tipos'
+import type { CalculoDoPlano, Categoria, CategoriaDoPlanejamento, ConfiguracaoDoDizimo, Conta, ContaDoPlanejamento, DizimoDoMes, Etiqueta, FracaoDoDizimo, ItemDoDizimo, ItemDoPlanejamento, Planejamento as Plano, Recorrencia, SituacaoDaDespesa } from '../tipos'
 import * as planejamentoApi from '../api/planejamentoApi'
 import type { DadosDespesaPlanejada, DadosPagamento } from '../api/planejamentoApi'
 import { listarCategorias } from '../api/categoriasApi'
@@ -8,6 +8,8 @@ import { listarContas } from '../api/contasApi'
 import { ErroDeFormulario, extrairMensagemErro } from '../api/erros'
 import { BotaoFlutuante } from '../componentes/BotaoFlutuante'
 import { CalendarioDoPlanejamento } from '../componentes/CalendarioDoPlanejamento'
+import { DetalheDoDizimo } from '../componentes/DetalheDoDizimo'
+import { EscolhaDoDizimo } from '../componentes/EscolhaDoDizimo'
 import { EscolhaDeCategoriasDoCustoDiario } from '../componentes/EscolhaDeCategoriasDoCustoDiario'
 import { EscolhaDeContasDoPlanejamento } from '../componentes/EscolhaDeContasDoPlanejamento'
 import { CHIP, CLASSE_DA_COR } from '../componentes/coresDaEtiqueta'
@@ -87,8 +89,13 @@ function Barra({ valor, rotulo }: { valor: number; rotulo: string }) {
   )
 }
 
+/** O dízimo do mês não é despesa planejada: não se edita nem se exclui, e se paga em frações. */
+function ehDespesa(item: ItemDoPlanejamento | ItemDoDizimo): item is ItemDoPlanejamento {
+  return item.dizimo === null
+}
+
 /** O que falta, ou por que não há o que calcular. */
-function DetalheDoItem({ item, pendente }: { item: ItemDoPlanejamento; pendente: number }) {
+function DetalheDoItem({ item, pendente }: { item: CalculoDoPlano; pendente: number }) {
   if (item.situacao === 'COBERTA') {
     return <>O saldo de agora já paga esta despesa.</>
   }
@@ -147,6 +154,16 @@ export function Planejamento() {
   // A despesa sendo paga, com as categorias e contas que o formulário oferece. Buscadas só
   // ao abrir: a tela de planejamento não precisa delas para nada mais.
   const [pagamento, setPagamento] = useState<{ item: ItemDoPlanejamento; categorias: Categoria[]; contas: Conta[] } | null>(null)
+  // A configuração do dízimo é buscada só ao abrir a escolha, como as categorias do pagamento.
+  const [configuracaoDoDizimo, setConfiguracaoDoDizimo] = useState<ConfiguracaoDoDizimo | null>(null)
+  // O mês ("2026-12") cujo detalhe está aberto. Guardado pelo mês, e não pelo objeto, para o
+  // detalhe mostrar os números da leitura mais recente depois de pagar ou desfazer.
+  const [dizimoAberto, setDizimoAberto] = useState<string | null>(null)
+  const [pagamentoDoDizimo, setPagamentoDoDizimo] = useState<{
+    dizimo: DizimoDoMes
+    categorias: Categoria[]
+    contas: Conta[]
+  } | null>(null)
   // Incrementar pede uma nova busca, como no Painel: a tela se atualiza depois de salvar sem
   // voltar ao "Carregando...".
   const [recarga, setRecarga] = useState(0)
@@ -292,6 +309,64 @@ export function Planejamento() {
     recarregar()
   }
 
+  async function abrirConfiguracaoDoDizimo() {
+    setErro('')
+    try {
+      setConfiguracaoDoDizimo(await planejamentoApi.buscarConfiguracaoDoDizimo())
+    } catch (excecao) {
+      setErro(extrairMensagemErro(excecao, 'Não foi possível abrir o dízimo'))
+    }
+  }
+
+  async function salvarDizimo(inicio: string | null, categoriasDeduzidas: number[]) {
+    await planejamentoApi.configurarDizimo(inicio, categoriasDeduzidas)
+    setConfiguracaoDoDizimo(null)
+    setDizimoAberto(null)
+    recarregar()
+  }
+
+  async function abrirPagamentoDoDizimo(dizimo: DizimoDoMes) {
+    setErro('')
+    try {
+      const [categorias, contasObtidas] = await Promise.all([listarCategorias(), listarContas()])
+      setPagamentoDoDizimo({ dizimo, categorias, contas: contasObtidas })
+    } catch (excecao) {
+      setErro(extrairMensagemErro(excecao, 'Não foi possível abrir o pagamento'))
+    }
+  }
+
+  async function pagarDizimo(dados: DadosPagamento) {
+    if (!pagamentoDoDizimo) {
+      return
+    }
+    try {
+      await planejamentoApi.pagarDizimo(pagamentoDoDizimo.dizimo.mes, dados)
+      setPagamentoDoDizimo(null)
+      recarregar()
+    } catch (excecao) {
+      throw ErroDeFormulario.de(excecao, 'Não foi possível registrar a fração')
+    }
+  }
+
+  async function desfazerFracao(fracao: FracaoDoDizimo) {
+    const confirmado = await confirmar({
+      titulo: 'Desfazer fração',
+      mensagem: `Desfazer a fração de ${formatarMoeda(fracao.valor)}? A transação é excluída, e o dízimo do mês é recalculado sem ela.`,
+      confirmar: 'Desfazer',
+      perigosa: true,
+    })
+    if (!confirmado) {
+      return
+    }
+    setErro('')
+    try {
+      await planejamentoApi.desfazerFracaoDoDizimo(fracao.transacaoId)
+      recarregar()
+    } catch (excecao) {
+      setErro(extrairMensagemErro(excecao, 'Não foi possível desfazer a fração'))
+    }
+  }
+
   if (carregando) {
     return <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
   }
@@ -300,11 +375,14 @@ export function Planejamento() {
 
   const etiquetaPorId = new Map(etiquetas.map((etiqueta) => [etiqueta.id, etiqueta]))
   const itens = plano?.itens ?? []
+  // O filtro por etiqueta olha só as despesas: o dízimo não tem etiqueta, e sai da lista ao
+  // filtrar, como o custo diário.
+  const despesas = itens.filter(ehDespesa)
   // Um id que já não está na lista é de etiqueta excluída, e não conta.
   const semEtiqueta = (item: ItemDoPlanejamento) => !item.etiquetaIds.some((id) => etiquetaPorId.has(id))
   // O filtro só oferece o que existe no plano: uma etiqueta sem pendente daria uma lista vazia.
-  const etiquetasNoPlano = etiquetas.filter((etiqueta) => itens.some((item) => item.etiquetaIds.includes(etiqueta.id)))
-  const haSemEtiqueta = itens.some(semEtiqueta)
+  const etiquetasNoPlano = etiquetas.filter((etiqueta) => despesas.some((item) => item.etiquetaIds.includes(etiqueta.id)))
+  const haSemEtiqueta = despesas.some(semEtiqueta)
   // Pagar a última despesa de uma etiqueta a tira do filtro, e ela sai das marcadas; sem
   // nenhuma marcada, o filtro volta a "Todas".
   const filtroAtivo = filtro.filter((opcao) =>
@@ -313,11 +391,18 @@ export function Planejamento() {
       : etiquetasNoPlano.some((etiqueta) => etiqueta.id === opcao),
   )
   const filtrando = filtroAtivo.length > 0
-  const itensVisiveis = filtrando
-    ? itens.filter((item) =>
+  const itensVisiveis: (ItemDoPlanejamento | ItemDoDizimo)[] = filtrando
+    ? despesas.filter((item) =>
         filtroAtivo.some((opcao) => (opcao === 'SEM_ETIQUETA' ? semEtiqueta(item) : item.etiquetaIds.includes(opcao))),
       )
     : itens
+  const dizimoPorMes = new Map((plano?.dizimos ?? []).map((dizimo) => [dizimo.mes, dizimo]))
+  // O mês de hoje já quitado não está nos itens — não tem o que disputar do saldo —, mas o
+  // cartão dele fica, para mostrar as frações e receber a próxima.
+  const dizimoQuitadoDoMes = (plano?.dizimos ?? []).find(
+    (dizimo) => dizimo.mes === plano?.hoje.slice(0, 7) && !itens.some((item) => item.dizimo === dizimo.mes),
+  )
+  const detalheAberto = dizimoAberto ? dizimoPorMes.get(dizimoAberto) : undefined
   const totalVisivel = itensVisiveis.reduce((soma, item) => soma + item.valor, 0)
 
   function alternarNoFiltro(opcao: OpcaoDoFiltro) {
@@ -329,7 +414,29 @@ export function Planejamento() {
       {/* Quebra a linha em tela estreita: título e dois botões com texto não cabem em 360 px. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Planejamento</h1>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            onClick={abrirConfiguracaoDoDizimo}
+            disabled={!plano}
+            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="19" y1="5" x2="5" y2="19" />
+              <circle cx="6.5" cy="6.5" r="2.5" />
+              <circle cx="17.5" cy="17.5" r="2.5" />
+            </svg>
+            Dízimo
+          </button>
           <button
             type="button"
             onClick={() => setMostrarCalendario(true)}
@@ -402,6 +509,28 @@ export function Planejamento() {
               />
             )}
 
+            {!filtrando && dizimoQuitadoDoMes && (
+              <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
+                <button
+                  type="button"
+                  onClick={() => setDizimoAberto(dizimoQuitadoDoMes.mes)}
+                  className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="font-medium text-slate-900 dark:text-slate-100">{dizimoQuitadoDoMes.descricao}</span>
+                    <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      {dizimoQuitadoDoMes.devido > 0 ? 'Quitado' : 'Nada devido'}
+                    </span>
+                  </span>
+                  <span className="block text-sm text-slate-600 dark:text-slate-300">
+                    {dizimoQuitadoDoMes.devido > 0
+                      ? `${formatarMoeda(dizimoQuitadoDoMes.pago)} pagos de ${formatarMoeda(dizimoQuitadoDoMes.devido)}. Novas receitas do mês reabrem o restante.`
+                      : 'Ainda não há receita no mês. O dízimo cresce a cada receita lançada.'}
+                  </span>
+                </button>
+              </div>
+            )}
+
             {plano.itens.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Nenhuma despesa planejada. Adicione uma com o valor e o prazo de pagamento, e o planejamento diz quanto
@@ -469,6 +598,50 @@ export function Planejamento() {
                 {itensVisiveis.map((item) => {
                   const selo = SELO[item.situacao]
                   const coberto = item.valor - Math.min(item.valor, item.falta)
+                  if (!ehDespesa(item)) {
+                    const dizimo = dizimoPorMes.get(item.dizimo)
+                    return (
+                      <li key={`dizimo-${item.dizimo}`} className={`overflow-hidden rounded-lg ${VIDRO}`}>
+                        {/* Abre a conta do mês e as frações: o dízimo não se edita nem se exclui. */}
+                        <button
+                          type="button"
+                          onClick={() => setDizimoAberto(item.dizimo)}
+                          className={`${LINHA_TOCAVEL} block w-full space-y-2 p-4 text-left`}
+                        >
+                          <span className="flex items-start justify-between gap-3">
+                            <span className="font-medium text-slate-900 dark:text-slate-100">{item.descricao}</span>
+                            <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+                              {formatarMoeda(item.valor)}
+                            </span>
+                          </span>
+
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                            <span>até {formatarPrazo(item.prazo)}</span>
+                            {dizimo && (
+                              <span>
+                                · {formatarMoeda(dizimo.devido)} devidos
+                                {dizimo.pago > 0 && <>, {formatarMoeda(dizimo.pago)} pagos</>}
+                              </span>
+                            )}
+                            {selo && (
+                              <span className={`rounded-full border border-current px-2 text-xs font-medium ${selo.classe}`}>
+                                {selo.rotulo}
+                              </span>
+                            )}
+                          </span>
+
+                          <Barra
+                            valor={porcentagem(coberto, item.valor)}
+                            rotulo={`${item.descricao}: ${formatarMoeda(coberto)} de ${formatarMoeda(item.valor)} cobertos pelo saldo`}
+                          />
+
+                          <span className="block text-sm text-slate-600 dark:text-slate-300">
+                            <DetalheDoItem item={item} pendente={plano.pendente} />
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  }
                   return (
                     <li key={item.id} className={`overflow-hidden rounded-lg ${VIDRO}`}>
                       {/* O cartão inteiro é o botão que abre Editar e Excluir, como em Transações. */}
@@ -607,6 +780,54 @@ export function Planejamento() {
         </Modal>
       )}
 
+      {configuracaoDoDizimo && plano && (
+        <Modal titulo="Dízimo" aoFechar={() => setConfiguracaoDoDizimo(null)} fecharAoTocarFora={false}>
+          <EscolhaDoDizimo
+            configuracao={configuracaoDoDizimo}
+            hoje={plano.hoje}
+            aoSalvar={salvarDizimo}
+            aoCancelar={() => setConfiguracaoDoDizimo(null)}
+          />
+        </Modal>
+      )}
+
+      {/* Some sozinho se o mês deixar o plano: um mês anterior quitado pela última fração sai da lista. */}
+      {detalheAberto && !pagamentoDoDizimo && !configuracaoDoDizimo && (
+        <Modal titulo={detalheAberto.descricao} aoFechar={() => setDizimoAberto(null)}>
+          <DetalheDoDizimo
+            dizimo={detalheAberto}
+            aoPagar={() => abrirPagamentoDoDizimo(detalheAberto)}
+            aoDesfazer={desfazerFracao}
+            aoConfigurar={abrirConfiguracaoDoDizimo}
+          />
+        </Modal>
+      )}
+
+      {pagamentoDoDizimo && plano && (
+        <Modal titulo="Pagar fração do dízimo" aoFechar={() => setPagamentoDoDizimo(null)} fecharAoTocarFora={false}>
+          <FormularioPagamento
+            despesa={{
+              descricao: pagamentoDoDizimo.dizimo.descricao,
+              valor: pagamentoDoDizimo.dizimo.restante,
+              parcela: null,
+              totalDeParcelas: null,
+            }}
+            hoje={plano.hoje}
+            categorias={pagamentoDoDizimo.categorias}
+            contas={pagamentoDoDizimo.contas}
+            categoriaInicial={categoriaDaUltimaFracao(pagamentoDoDizimo)}
+            aviso={
+              <>
+                A fração entra como despesa em Transações e abate o restante do mês. O que passar do devido fica como
+                oferta. Para desfazer, use Desfazer na fração ou exclua a transação.
+              </>
+            }
+            aoSalvar={pagarDizimo}
+            aoCancelar={() => setPagamentoDoDizimo(null)}
+          />
+        </Modal>
+      )}
+
       {mostrarCategorias && (
         <Modal titulo="Custo diário" aoFechar={() => setMostrarCategorias(false)}>
           <EscolhaDeCategoriasDoCustoDiario
@@ -618,6 +839,18 @@ export function Planejamento() {
       )}
     </div>
   )
+}
+
+/**
+ * A categoria da fração mais recente, de qualquer mês mostrado, para a próxima já vir com ela.
+ * A fração traz o nome, e não o id; o nome é único entre as categorias de despesa do usuário.
+ */
+function categoriaDaUltimaFracao({ dizimo, categorias }: { dizimo: DizimoDoMes; categorias: Categoria[] }): number | undefined {
+  const ultima = [...dizimo.pagamentos].sort((a, b) => b.data.localeCompare(a.data))[0]
+  if (!ultima?.categoria) {
+    return undefined
+  }
+  return categorias.find((categoria) => categoria.tipo === 'DESPESA' && categoria.nome === ultima.categoria)?.id
 }
 
 /**
