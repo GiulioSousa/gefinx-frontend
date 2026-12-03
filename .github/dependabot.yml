@@ -22,6 +22,11 @@ updates:
     groups:
       menores-e-correcoes:
         update-types: [minor, patch]
+    ignore:
+      # Os tipos acompanham o Node em uso (24 no servidor e no CI). A versão maior sobe junto
+      # com a do Node, nunca sozinha: senão o editor aceita APIs que a produção não tem.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
