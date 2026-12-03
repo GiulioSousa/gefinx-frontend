@@ -391,17 +391,18 @@ export function Planejamento() {
       : etiquetasNoPlano.some((etiqueta) => etiqueta.id === opcao),
   )
   const filtrando = filtroAtivo.length > 0
-  const itensVisiveis: (ItemDoPlanejamento | ItemDoDizimo)[] = filtrando
+  const itensVisiveis = filtrando
     ? despesas.filter((item) =>
         filtroAtivo.some((opcao) => (opcao === 'SEM_ETIQUETA' ? semEtiqueta(item) : item.etiquetaIds.includes(opcao))),
       )
-    : itens
-  const dizimoPorMes = new Map((plano?.dizimos ?? []).map((dizimo) => [dizimo.mes, dizimo]))
-  // O mês de hoje já quitado não está nos itens — não tem o que disputar do saldo —, mas o
-  // cartão dele fica, para mostrar as frações e receber a próxima.
-  const dizimoQuitadoDoMes = (plano?.dizimos ?? []).find(
-    (dizimo) => dizimo.mes === plano?.hoje.slice(0, 7) && !itens.some((item) => item.dizimo === dizimo.mes),
+    : despesas
+  // O dízimo fica fora da lista: é o primeiro a ser coberto pelo saldo, e o cartão dele vai no
+  // alto, logo abaixo do custo diário. O mês quitado não está nos itens — não tem o que tirar
+  // do saldo —, mas o cartão fica, para mostrar as frações e receber a próxima.
+  const itemDoDizimoPorMes = new Map(
+    itens.filter((item): item is ItemDoDizimo => !ehDespesa(item)).map((item) => [item.dizimo, item]),
   )
+  const dizimoPorMes = new Map((plano?.dizimos ?? []).map((dizimo) => [dizimo.mes, dizimo]))
   const detalheAberto = dizimoAberto ? dizimoPorMes.get(dizimoAberto) : undefined
   const totalVisivel = itensVisiveis.reduce((soma, item) => soma + item.valor, 0)
 
@@ -509,29 +510,18 @@ export function Planejamento() {
               />
             )}
 
-            {!filtrando && dizimoQuitadoDoMes && (
-              <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
-                <button
-                  type="button"
-                  onClick={() => setDizimoAberto(dizimoQuitadoDoMes.mes)}
-                  className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="font-medium text-slate-900 dark:text-slate-100">{dizimoQuitadoDoMes.descricao}</span>
-                    <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                      {dizimoQuitadoDoMes.devido > 0 ? 'Quitado' : 'Nada devido'}
-                    </span>
-                  </span>
-                  <span className="block text-sm text-slate-600 dark:text-slate-300">
-                    {dizimoQuitadoDoMes.devido > 0
-                      ? `${formatarMoeda(dizimoQuitadoDoMes.pago)} pagos de ${formatarMoeda(dizimoQuitadoDoMes.devido)}. Novas receitas do mês reabrem o restante.`
-                      : 'Ainda não há receita no mês. O dízimo cresce a cada receita lançada.'}
-                  </span>
-                </button>
-              </div>
-            )}
+            {/* Fora do filtro, como o custo diário: o dízimo não tem etiqueta. */}
+            {!filtrando &&
+              plano.dizimos.map((dizimo) => (
+                <CartaoDoDizimo
+                  key={dizimo.mes}
+                  dizimo={dizimo}
+                  item={itemDoDizimoPorMes.get(dizimo.mes)}
+                  aoAbrir={() => setDizimoAberto(dizimo.mes)}
+                />
+              ))}
 
-            {plano.itens.length === 0 ? (
+            {despesas.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Nenhuma despesa planejada. Adicione uma com o valor e o prazo de pagamento, e o planejamento diz quanto
                 falta e quanto ganhar por dia até lá.
@@ -598,50 +588,6 @@ export function Planejamento() {
                 {itensVisiveis.map((item) => {
                   const selo = SELO[item.situacao]
                   const coberto = item.valor - Math.min(item.valor, item.falta)
-                  if (!ehDespesa(item)) {
-                    const dizimo = dizimoPorMes.get(item.dizimo)
-                    return (
-                      <li key={`dizimo-${item.dizimo}`} className={`overflow-hidden rounded-lg ${VIDRO}`}>
-                        {/* Abre a conta do mês e as frações: o dízimo não se edita nem se exclui. */}
-                        <button
-                          type="button"
-                          onClick={() => setDizimoAberto(item.dizimo)}
-                          className={`${LINHA_TOCAVEL} block w-full space-y-2 p-4 text-left`}
-                        >
-                          <span className="flex items-start justify-between gap-3">
-                            <span className="font-medium text-slate-900 dark:text-slate-100">{item.descricao}</span>
-                            <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
-                              {formatarMoeda(item.valor)}
-                            </span>
-                          </span>
-
-                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-                            <span>até {formatarPrazo(item.prazo)}</span>
-                            {dizimo && (
-                              <span>
-                                · {formatarMoeda(dizimo.devido)} devidos
-                                {dizimo.pago > 0 && <>, {formatarMoeda(dizimo.pago)} pagos</>}
-                              </span>
-                            )}
-                            {selo && (
-                              <span className={`rounded-full border border-current px-2 text-xs font-medium ${selo.classe}`}>
-                                {selo.rotulo}
-                              </span>
-                            )}
-                          </span>
-
-                          <Barra
-                            valor={porcentagem(coberto, item.valor)}
-                            rotulo={`${item.descricao}: ${formatarMoeda(coberto)} de ${formatarMoeda(item.valor)} cobertos pelo saldo`}
-                          />
-
-                          <span className="block text-sm text-slate-600 dark:text-slate-300">
-                            <DetalheDoItem item={item} pendente={plano.pendente} />
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  }
                   return (
                     <li key={item.id} className={`overflow-hidden rounded-lg ${VIDRO}`}>
                       {/* O cartão inteiro é o botão que abre Editar e Excluir, como em Transações. */}
@@ -837,6 +783,83 @@ export function Planejamento() {
           />
         </Modal>
       )}
+    </div>
+  )
+}
+
+/**
+ * O dízimo de um mês, no alto da lista, logo abaixo do custo diário. É o primeiro a ser coberto
+ * pelo saldo, antes de qualquer despesa, e a barra mostra quanto do restante o saldo de agora
+ * cobre. Não tem meta própria: o que ele tira do saldo aparece na meta pelas despesas seguintes.
+ *
+ * Sem `item`, o mês não tem restante — quitado, ou sem receita ainda —, e o cartão fica só para
+ * mostrar as frações e receber a próxima. Tocar nele abre a conta do mês.
+ */
+function CartaoDoDizimo({
+  dizimo,
+  item,
+  aoAbrir,
+}: {
+  dizimo: DizimoDoMes
+  item: ItemDoDizimo | undefined
+  aoAbrir: () => void
+}) {
+  if (!item) {
+    return (
+      <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
+        <button type="button" onClick={aoAbrir} className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}>
+          <span className="flex items-start justify-between gap-3">
+            <span className="font-medium text-slate-900 dark:text-slate-100">{dizimo.descricao}</span>
+            <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+              {dizimo.devido > 0 ? 'Quitado' : 'Nada devido'}
+            </span>
+          </span>
+          <span className="block text-sm text-slate-600 dark:text-slate-300">
+            {dizimo.devido > 0
+              ? `${formatarMoeda(dizimo.pago)} pagos de ${formatarMoeda(dizimo.devido)}. Novas receitas do mês reabrem o restante.`
+              : 'Ainda não há receita no mês. O dízimo cresce a cada receita lançada.'}
+          </span>
+        </button>
+      </div>
+    )
+  }
+
+  const coberto = item.valor - Math.min(item.valor, item.falta)
+  // Sem dia de trabalho até o prazo não diz nada aqui: o dízimo não se divide por dias.
+  const selo = item.situacao === 'SEM_DIAS_DE_TRABALHO' ? null : SELO[item.situacao]
+  const atrasado = item.situacao === 'ATRASADA'
+
+  return (
+    <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
+      <button type="button" onClick={aoAbrir} className={`${LINHA_TOCAVEL} block w-full space-y-2 p-4 text-left`}>
+        <span className="flex items-start justify-between gap-3">
+          <span className="font-medium text-slate-900 dark:text-slate-100">{item.descricao}</span>
+          <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.valor)}</span>
+        </span>
+
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+          <span>até {formatarPrazo(item.prazo)}</span>
+          <span>
+            · {formatarMoeda(dizimo.devido)} devidos
+            {dizimo.pago > 0 && <>, {formatarMoeda(dizimo.pago)} pagos</>}
+          </span>
+          {selo && (
+            <span className={`rounded-full border border-current px-2 text-xs font-medium ${selo.classe}`}>{selo.rotulo}</span>
+          )}
+        </span>
+
+        <Barra
+          valor={porcentagem(coberto, item.valor)}
+          rotulo={`${item.descricao}: ${formatarMoeda(coberto)} de ${formatarMoeda(item.valor)} cobertos pelo saldo`}
+        />
+
+        <span className="block text-sm text-slate-600 dark:text-slate-300">
+          {item.falta > 0
+            ? `Faltam ${formatarMoeda(item.falta)}. É o primeiro a ser coberto pelo saldo, antes das despesas.`
+            : 'O saldo de agora cobre o dízimo: falta pagar.'}
+          {atrasado && ' O prazo já passou.'}
+        </span>
+      </button>
     </div>
   )
 }
