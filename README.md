@@ -22,7 +22,16 @@ atualizada automaticamente a cada release.
 
 <!-- versoes:inicio -->
 
-Versão atual: **0.2.0**. Histórico completo no [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.3.0**. Histórico completo no [CHANGELOG](CHANGELOG.md).
+
+### 0.3.0 — 04/12/2026
+
+**Funcionalidades**
+
+- **auth:** guarda o jwt na memoria e renova a sessao pelo cookie
+- **planejamento:** mostra o dizimo abaixo do custo diario com a barra do saldo
+- **planejamento:** mostra o dizimo no plano e paga em fracoes
+- **planejamento:** permite marcar ate tres etiquetas e filtrar por varias
 
 ### 0.2.0 — 09/11/2026
 
