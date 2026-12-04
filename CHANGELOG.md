@@ -2,6 +2,12 @@
 
 ## [0.3.0](https://github.com/GiulioSousa/gefinx-frontend/compare/v0.2.0...v0.3.0) (2026-12-04)
 
+Etiquetas, dízimo e a sessão fora do `localStorage`. Cada despesa planejada aceita até três
+etiquetas, e o filtro aceita várias. O dízimo do mês aparece abaixo do custo diário, com a barra do
+quanto o saldo cobre, e pode ser pago em frações. O JWT fica só na memória da página: ao recarregar,
+a sessão volta pelo cookie de renovação, e as requisições que chegam com o token vencido são
+repetidas depois de uma única renovação. Em desenvolvimento, a API passa pelo proxy do Vite.
+Requer o backend 0.3.0.
 
 ### Funcionalidades
 
