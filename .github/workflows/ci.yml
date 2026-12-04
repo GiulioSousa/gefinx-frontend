@@ -49,8 +49,8 @@ jobs:
       - name: Checagem de tipos e build
         run: npm run build
 
-      # Sem VITE_API_URL o cliente usa /api, relativo: um endereço de desenvolvimento no bundle
-      # é sinal de variável de ambiente vazando para o build.
+      # O cliente usa sempre /api, relativo: um endereço de desenvolvimento no bundle é sinal de
+      # variável de ambiente vazando para o build.
       - name: Confere o bundle
         run: |
           if grep -o "localhost:[0-9]*" dist/assets/index-*.js; then

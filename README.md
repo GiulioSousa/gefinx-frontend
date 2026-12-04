@@ -77,11 +77,12 @@ cp .env.example .env.local
 npm run dev
 ```
 
-A aplicação sobe em `http://localhost:5173`, que é a origem liberada por padrão no CORS do
-back-end — configurável lá por `CORS_ORIGENS`, sem recompilar.
+A aplicação sobe em `http://localhost:5173`. O cliente chama sempre `/api`, relativo, e o proxy
+do Vite (`vite.config.ts`) repassa essas chamadas para o back-end, na 8080 por padrão ou no
+endereço de `API_DESENVOLVIMENTO`, no `.env.local`.
 
-O `.env.local` é necessário em desenvolvimento: sem ele o cliente usa `/api`, relativo, que só
-resolve quando alguém serve frontend e API no mesmo domínio. Aqui são duas portas diferentes.
+A mesma origem é obrigatória, e não comodidade: a sessão se renova por um cookie `HttpOnly` e
+`SameSite=Strict`, que o navegador só envia para a própria origem da página.
 
 | Script | O que faz |
 |---|---|
@@ -93,14 +94,13 @@ resolve quando alguém serve frontend e API no mesmo domínio. Aqui são duas po
 
 ### Build de produção
 
-O endereço da API vem de `VITE_API_URL`, e o padrão é **`/api`, relativo** — o que funciona sem
-variável nenhuma quando o proxy serve o `dist/` e a API sob o mesmo domínio.
+O endereço da API é sempre **`/api`, relativo**: o proxy serve o `dist/` e a API sob o mesmo
+domínio, e é isso que permite ao navegador enviar o cookie de renovação da sessão.
 
-> **Rode o build no servidor.** O Vite carrega `.env.local` também no `npm run build` e embute o
-> valor no bundle: buildar nesta máquina e enviar o `dist/` publica um frontend que tenta falar com
-> `http://localhost:8080` — o localhost de **quem visita**, e a falha não aparece em log nenhum do
-> servidor. Se precisar buildar fora, remova o `.env.local` antes e confira com
-> `grep -r "localhost:8080" dist/`.
+> **O build continua no servidor.** A antiga `VITE_API_URL` era embutida no bundle, e um build
+> feito aqui levava `http://localhost:8080` para produção. Ela não existe mais, e a
+> `API_DESENVOLVIMENTO` não tem o prefixo `VITE_`, então não vai para o bundle; o CI confere isso
+> a cada push. O roteiro de deploy segue buildando no servidor.
 
 As rotas são do React Router, então o servidor precisa devolver o `index.html` para qualquer
 caminho (`try_files $uri $uri/ /index.html` no nginx). Sem isso, recarregar `/transacoes` dá 404.

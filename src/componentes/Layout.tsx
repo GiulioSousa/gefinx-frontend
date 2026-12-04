@@ -139,8 +139,8 @@ export function Layout({ children }: { children: ReactNode }) {
     rota.exata ? pathname === rota.para : pathname.startsWith(rota.para),
   )
 
-  function aoSair() {
-    sair()
+  async function aoSair() {
+    await sair()
     navegar('/login')
   }
 
@@ -161,7 +161,7 @@ export function Layout({ children }: { children: ReactNode }) {
       await encerrarTodasAsSessoes()
       // O token atual acabou de ser invalidado: encerrar a sessão local agora evita
       // deixar a tela num limbo até a próxima requisição falhar com 401.
-      sair()
+      await sair()
       navegar('/login')
     } catch (excecao) {
       setErro(extrairMensagemErro(excecao, 'Não foi possível encerrar as sessões'))
