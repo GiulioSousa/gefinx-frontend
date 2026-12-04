@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0](https://github.com/GiulioSousa/gefinx-frontend/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+
+### Funcionalidades
+
+* **auth:** guarda o jwt na memoria e renova a sessao pelo cookie ([4506272](https://github.com/GiulioSousa/gefinx-frontend/commit/45062722fadf8114f7efdff62b58257401542af1))
+* **planejamento:** mostra o dizimo abaixo do custo diario com a barra do saldo ([9ec00ba](https://github.com/GiulioSousa/gefinx-frontend/commit/9ec00bad6ec9617abc9b041fdea637e049d523c3))
+* **planejamento:** mostra o dizimo no plano e paga em fracoes ([929dbd6](https://github.com/GiulioSousa/gefinx-frontend/commit/929dbd6befb57bf0dd63485a8f9d1349ea1dd51f))
+* **planejamento:** permite marcar ate tres etiquetas e filtrar por varias ([50ab2b7](https://github.com/GiulioSousa/gefinx-frontend/commit/50ab2b7061d5c3af4ca503b793edd9ba61c77e9a))
+
 ## [0.2.0](https://github.com/GiulioSousa/gefinx-frontend/compare/v0.1.0...v0.2.0) (2026-11-09)
 
 Custo diário na meta, e uma meta que acompanha cada lançamento. O cartão da meta passa a mostrar só
