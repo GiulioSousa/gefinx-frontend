@@ -5,6 +5,7 @@ import { ProvedorConfirmacao } from './contextos/ContextoConfirmacao'
 import { RotaProtegida } from './componentes/RotaProtegida'
 import { Layout } from './componentes/Layout'
 import { Login } from './paginas/Login'
+import { RecuperarSenha } from './paginas/RecuperarSenha'
 import { Painel } from './paginas/Painel'
 import { Transacoes } from './paginas/Transacoes'
 import { Categorias } from './paginas/Categorias'
@@ -20,6 +21,7 @@ function App() {
           <ProvedorConfirmacao>
             <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/recuperar-senha" element={<RecuperarSenha />} />
               <Route
                 path="/"
                 element={

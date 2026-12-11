@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../contextos/ContextoAutenticacao'
 import { ErroDeFormulario } from '../api/erros'
 import { ErroDeCampo } from '../componentes/ErroDeCampo'
@@ -105,6 +105,15 @@ export function Login() {
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
+
+        {/* Também é a saída de quem foi travado por tentativas de outra pessoa: o código
+            passa pela trava e a zera. */}
+        <Link
+          to="/recuperar-senha"
+          className="mt-4 block text-center text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          Esqueci a senha
+        </Link>
       </div>
     </div>
   )

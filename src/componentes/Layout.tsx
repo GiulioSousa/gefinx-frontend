@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useConfirmacao } from '../contextos/ContextoConfirmacao'
 import { useAutenticacao } from '../contextos/ContextoAutenticacao'
@@ -6,6 +6,8 @@ import { encerrarTodasAsSessoes } from '../api/sessoesApi'
 import { extrairMensagemErro } from '../api/erros'
 import { BotaoDeTema } from './BotaoDeTema'
 import { FormularioTrocaDeSenha } from './FormularioTrocaDeSenha'
+import { CodigosDeRecuperacao } from './CodigosDeRecuperacao'
+import { situacaoDosCodigos, POUCOS_CODIGOS } from '../api/contaApi'
 import { Modal } from './Modal'
 import { MenuFlutuante, OpcaoDoMenu } from './MenuFlutuante'
 import { Logo, Simbolo } from './Logo'
@@ -127,6 +129,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const [encerrando, setEncerrando] = useState(false)
   const [erro, setErro] = useState('')
   const [trocandoSenha, setTrocandoSenha] = useState(false)
+  const [vendoCodigos, setVendoCodigos] = useState(false)
+  const [codigosPedemAtencao, consultarCodigos] = useCodigosPedemAtencao()
   const confirmar = useConfirmacao()
   // O botão que abriu o menu da conta, ou `null` com ele fechado. O menu precisa do
   // elemento, e não só de um "aberto": é embaixo dele que aparece.
@@ -264,6 +268,22 @@ export function Layout({ children }: { children: ReactNode }) {
                 </svg>
                 Alterar senha
               </OpcaoDoMenu>
+              <OpcaoDoMenu
+                aoEscolher={() => {
+                  setAncoraDaConta(null)
+                  setVendoCodigos(true)
+                }}
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                  <path d="m21 2-9.6 9.6" />
+                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                </svg>
+                Códigos de recuperação
+                {codigosPedemAtencao && (
+                  <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label="pede atenção" />
+                )}
+              </OpcaoDoMenu>
               <OpcaoDoMenu aoEscolher={aoEncerrarTodas}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
@@ -290,6 +310,12 @@ export function Layout({ children }: { children: ReactNode }) {
       {trocandoSenha && (
         <Modal titulo="Alterar senha" aoFechar={() => setTrocandoSenha(false)} fecharAoTocarFora={false}>
           <FormularioTrocaDeSenha aoFechar={() => setTrocandoSenha(false)} />
+        </Modal>
+      )}
+      {/* Pelo mesmo motivo, e mais um: depois de gerar, os códigos estão na tela uma vez só. */}
+      {vendoCodigos && (
+        <Modal titulo="Códigos de recuperação" aoFechar={() => setVendoCodigos(false)} fecharAoTocarFora={false}>
+          <CodigosDeRecuperacao aoFechar={() => setVendoCodigos(false)} aoMudar={consultarCodigos} />
         </Modal>
       )}
       {/* O `pb-24` no celular reserva o espaço da barra fixa: sem ele, o último cartão da
@@ -337,4 +363,27 @@ export function Layout({ children }: { children: ReactNode }) {
       </nav>
     </div>
   )
+}
+
+/**
+ * Se os códigos de recuperação pedem atenção: nenhum gerado, ou poucos restando. É o lembrete
+ * discreto no menu da conta, um ponto ao lado da opção. Falhar a consulta não mostra nada: um
+ * lembrete não vale um aviso de erro.
+ *
+ * Devolve também como consultar de novo, para depois de gerar um conjunto.
+ */
+function useCodigosPedemAtencao(): [boolean, () => void] {
+  const [pedemAtencao, setPedemAtencao] = useState(false)
+
+  const consultar = useCallback(() => {
+    situacaoDosCodigos()
+      .then((situacao) => setPedemAtencao(situacao.total === 0 || situacao.restantes <= POUCOS_CODIGOS))
+      .catch(() => setPedemAtencao(false))
+  }, [])
+
+  useEffect(() => {
+    consultar()
+  }, [consultar])
+
+  return [pedemAtencao, consultar]
 }

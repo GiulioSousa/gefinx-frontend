@@ -11,6 +11,11 @@ interface ContextoAutenticacaoValor {
   entrar: (usuario: string, senha: string) => Promise<void>
   /** Troca a senha e fica com a sessão nova: o servidor encerrou todas, inclusive esta. */
   trocarSenha: (senhaAtual: string, novaSenha: string) => Promise<void>
+  /**
+   * Troca a senha com um código de recuperação e entra, como o login. Devolve quantos códigos
+   * restam, para a tela avisar quando estiverem acabando.
+   */
+  recuperarSenha: (usuario: string, codigo: string, novaSenha: string) => Promise<number>
   /** Encerra a sessão deste navegador, no servidor e aqui. */
   sair: () => Promise<void>
 }
@@ -86,6 +91,14 @@ export function ProvedorAutenticacao({ children }: { children: ReactNode }) {
     definirTokenDeAcesso(resposta.token)
   }
 
+  async function recuperarSenha(nomeDeUsuario: string, codigo: string, novaSenha: string) {
+    const resposta = await autenticacaoApi.recuperar(nomeDeUsuario, codigo, novaSenha)
+    definirTokenDeAcesso(resposta.token)
+    setUsuario(resposta.usuario)
+    setSessaoExpirada(false)
+    return resposta.codigosRestantes
+  }
+
   /**
    * A sessão local acaba mesmo que o servidor não responda: quem clicou em "Sair" não pode ficar
    * preso na tela por uma falha de rede. O cookie, nesse caso, vence sozinho.
@@ -102,7 +115,7 @@ export function ProvedorAutenticacao({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ContextoAutenticacao.Provider value={{ usuario, carregando, sessaoExpirada, entrar, trocarSenha, sair }}>
+    <ContextoAutenticacao.Provider value={{ usuario, carregando, sessaoExpirada, entrar, trocarSenha, recuperarSenha, sair }}>
       {children}
     </ContextoAutenticacao.Provider>
   )
