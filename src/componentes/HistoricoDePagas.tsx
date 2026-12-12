@@ -207,7 +207,7 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
           )}
 
           {pagas.length > 0 && (
-            <ul className="space-y-3">
+            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
               {pagas.map((despesa) => (
                 <li key={despesa.id} className={`overflow-hidden rounded-lg ${VIDRO}`}>
                   {/* O cartão inteiro abre o menu, como no plano e em Transações. */}
@@ -235,8 +235,6 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
                     ) : (
                       <>
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-                          {/* No mesmo lugar do plano: primeiro na linha. */}
-                          <SelosDasEtiquetas ids={despesa.etiquetaIds} etiquetas={etiquetas} />
                           <span>paga em {formatarData(despesa.dataPagamento)}</span>
                           {despesa.totalDeParcelas !== null && (
                             <span>
@@ -248,6 +246,10 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
                               Após o prazo, {formatarData(despesa.prazo)}
                             </span>
                           )}
+                          {/* No mesmo lugar do plano: no canto direito. */}
+                          <span className="ml-auto flex flex-wrap items-center justify-end gap-1 empty:hidden">
+                            <SelosDasEtiquetas ids={despesa.etiquetaIds} etiquetas={etiquetas} />
+                          </span>
                         </span>
                         {/* Linha própria: emendadas à data, quebravam com o separador no começo da linha. */}
                         <span className="block text-sm text-slate-500 dark:text-slate-400">

@@ -488,38 +488,33 @@ export function Planejamento() {
 
       {plano && (
         <>
-          <CartaoDaMeta plano={plano} />
-
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Saldo considerado:{' '}
-            <span className="font-medium text-slate-900 dark:text-slate-100">{formatarMoeda(plano.saldoAtual)}</span>
-            {contasDeFora.length > 0 && <> — sem {contasDeFora.map((conta) => conta.nome).join(', ')}</>}
-          </p>
+          <TopoDoPlano plano={plano} contasDeFora={contasDeFora} />
 
           <section aria-labelledby="titulo-despesas" className="space-y-3">
             <h2 id="titulo-despesas" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               Despesas planejadas
             </h2>
 
-            {/* Fora do filtro por etiqueta: o custo diário não tem etiqueta, e filtrar é olhar só um grupo de despesas. */}
+            {/* Os dois ficam fora do filtro por etiqueta — nenhum deles tem etiqueta, e filtrar
+                é olhar só um grupo de despesas —, mas dividem a grade de dois por linha das
+                despesas abaixo: são cartões do mesmo plano, e não um cabeçalho dele. */}
             {!filtrando && (
-              <CartaoDoCustoDiario
-                custo={plano.custoDiario}
-                categorias={categoriasDoCusto.filter((categoria) => categoria.entraNoCustoDiario)}
-                aoEscolher={() => setMostrarCategorias(true)}
-              />
-            )}
-
-            {/* Fora do filtro, como o custo diário: o dízimo não tem etiqueta. */}
-            {!filtrando &&
-              plano.dizimos.map((dizimo) => (
-                <CartaoDoDizimo
-                  key={dizimo.mes}
-                  dizimo={dizimo}
-                  item={itemDoDizimoPorMes.get(dizimo.mes)}
-                  aoAbrir={() => setDizimoAberto(dizimo.mes)}
+              <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+                <CartaoDoCustoDiario
+                  custo={plano.custoDiario}
+                  categorias={categoriasDoCusto.filter((categoria) => categoria.entraNoCustoDiario)}
+                  aoEscolher={() => setMostrarCategorias(true)}
                 />
-              ))}
+                {plano.dizimos.map((dizimo) => (
+                  <CartaoDoDizimo
+                    key={dizimo.mes}
+                    dizimo={dizimo}
+                    item={itemDoDizimoPorMes.get(dizimo.mes)}
+                    aoAbrir={() => setDizimoAberto(dizimo.mes)}
+                  />
+                ))}
+              </div>
+            )}
 
             {despesas.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -584,7 +579,9 @@ export function Planejamento() {
                   </p>
                 </fieldset>
               )}
-              <ul className="space-y-3">
+              {/* Dois por linha acima de `lg`: um cartão só tem umas poucas linhas de texto, e
+                  sozinho numa faixa de 1024px ele abria um vão entre a descrição e o valor. */}
+              <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
                 {itensVisiveis.map((item) => {
                   const selo = SELO[item.situacao]
                   const coberto = item.valor - Math.min(item.valor, item.falta)
@@ -606,8 +603,6 @@ export function Planejamento() {
                         </span>
 
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
-                          {/* Primeiro na linha: é o que se procura de relance ao correr a lista. */}
-                          <SelosDasEtiquetas ids={item.etiquetaIds} etiquetas={etiquetas} />
                           <span>até {formatarPrazo(item.prazo)}</span>
                           {item.recorrencia && <span>· {REPETICAO[item.recorrencia]}</span>}
                           {item.totalDeParcelas !== null && (
@@ -620,6 +615,13 @@ export function Planejamento() {
                               {selo.rotulo}
                             </span>
                           )}
+                          {/* No canto direito, e por último também na leitura: a etiqueta diz de
+                              quem é a despesa, não o que fazer com ela. Alinhadas à direita, uma
+                              embaixo da outra ao correr a lista, elas se acham sem procurar.
+                              `empty:hidden` tira o vão do `gap` quando a despesa não tem etiqueta. */}
+                          <span className="ml-auto flex flex-wrap items-center justify-end gap-1 empty:hidden">
+                            <SelosDasEtiquetas ids={item.etiquetaIds} etiquetas={etiquetas} />
+                          </span>
                         </span>
 
                         <Barra
@@ -877,38 +879,161 @@ function categoriaDaUltimaFracao({ dizimo, categorias }: { dizimo: DizimoDoMes; 
 }
 
 /**
- * A meta do dia e as receitas de hoje, lado a lado, e mais nada. A meta acompanha cada
- * lançamento — é quanto ainda falta ganhar por dia, contando o resto de hoje —, e as receitas
- * são só a soma do que entrou, sem descontar despesas. Sem barra: com a meta se movendo a cada
+ * O alto da tela: à esquerda a meta do dia, à direita o resumo do plano. Sem nenhum item
+ * pendente não há o que resumir, e a meta fica sozinha — numa grade de duas colunas ela
+ * ocuparia só a primeira, com metade da faixa vazia ao lado.
+ */
+function TopoDoPlano({ plano, contasDeFora }: { plano: Plano; contasDeFora: ContaDoPlanejamento[] }) {
+  if (plano.itens.length === 0) {
+    return <CartaoDaMeta plano={plano} contasDeFora={contasDeFora} />
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-stretch">
+      <CartaoDaMeta plano={plano} contasDeFora={contasDeFora} />
+      <ResumoDoPlano plano={plano} />
+    </div>
+  )
+}
+
+/**
+ * A meta do dia é o número que esta tela existe para dar, e por isso é o único grande: quanto
+ * ainda falta ganhar hoje, contando o resto do dia. As receitas de hoje vêm abaixo, como a soma
+ * do que entrou, sem descontar despesas. Sem barra entre as duas: com a meta se movendo a cada
  * receita, uma barra de "quanto dela já veio" deixaria de ter um alvo fixo.
+ *
+ * O saldo considerado desceu para dentro do cartão, com as contas que ficaram de fora. Solto
+ * entre dois cartões ele era uma linha órfã, e é justamente o número de que a meta se alimenta.
  *
  * Na folga — domingo, feriado, período sem trabalho — a meta vale para os próximos dias de
  * trabalho, e o cartão diz o motivo. Quem decide é o servidor, que conhece o calendário de quem usa.
  */
-function CartaoDaMeta({ plano }: { plano: Plano }) {
+function CartaoDaMeta({ plano, contasDeFora }: { plano: Plano; contasDeFora: ContaDoPlanejamento[] }) {
   const folga = plano.folgaDeHoje
 
   return (
-    <div className={`space-y-3 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
-      <dl className="grid grid-cols-2 gap-4">
-        <div>
-          <dt className="text-sm text-slate-500 dark:text-slate-400">Meta do dia</dt>
-          <dd className="text-2xl font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(plano.metaDiaria)}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-slate-500 dark:text-slate-400">Receitas de hoje</dt>
-          <dd className="text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
+    <div className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
+      <p className="text-sm text-slate-500 dark:text-slate-400">Meta do dia</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900 sm:text-4xl dark:text-slate-100">
+        {formatarMoeda(plano.metaDiaria)}
+      </p>
+
+      <dl className="mt-4 space-y-2 border-t border-slate-900/10 pt-3 text-sm dark:border-white/10">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-slate-600 dark:text-slate-300">Receitas de hoje</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
             {formatarMoeda(plano.receitasDeHoje)}
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="min-w-0 text-slate-600 dark:text-slate-300">
+            Saldo considerado
+            {contasDeFora.length > 0 && (
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                sem {contasDeFora.map((conta) => conta.nome).join(', ')}
+              </span>
+            )}
+          </dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            {formatarMoeda(plano.saldoAtual)}
           </dd>
         </div>
       </dl>
 
       {folga && (
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
           Hoje não conta: <span className="font-medium">{folga}</span>. A meta vale para os próximos dias de trabalho.
         </p>
       )}
     </div>
+  )
+}
+
+/**
+ * Em que pé o plano está, somando o que a lista mostra um a um: quanto há a pagar, quanto o
+ * saldo de agora já cobre e o que falta. A barra é a mesma leitura em forma de desenho.
+ *
+ * O que falta é `a pagar menos o saldo`, e não a soma dos `falta` de cada item: aquele número é
+ * do acumulado, e somá-lo contaria a mesma sobra de saldo em todos os itens.
+ *
+ * A linha de baixo traz o que faz alguém mudar o dia: quantas atrasaram, quantas vencem hoje, e
+ * qual prazo é o que define a meta. Tudo sai do que o servidor já mandou, sem chamada nova.
+ */
+function ResumoDoPlano({ plano }: { plano: Plano }) {
+  const aPagar = plano.itens.reduce((total, item) => total + item.valor, 0)
+  const coberto = Math.max(0, Math.min(plano.saldoAtual, aPagar))
+  const falta = aPagar - coberto
+  const atrasadas = plano.itens.filter((item) => item.situacao === 'ATRASADA').length
+  const vencemHoje = plano.itens.filter((item) => item.situacao === 'VENCE_HOJE').length
+
+  return (
+    <section aria-labelledby="titulo-resumo-do-plano" className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="titulo-resumo-do-plano" className="text-sm text-slate-500 dark:text-slate-400">
+          Resumo do plano
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          {plano.itens.length} {plano.itens.length === 1 ? 'pendente' : 'pendentes'}
+        </p>
+      </div>
+
+      {/*
+        Abaixo de `sm` os três viram linhas de rótulo e valor, como as do cartão da meta: em três
+        colunas numa tela de 375px, "R$ 18.050,00" encostava no vizinho. Acima disso eles ficam
+        lado a lado, que é como se comparam.
+      */}
+      <dl className="mt-3 space-y-2 text-sm sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
+        <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
+          <dt className="text-slate-500 dark:text-slate-400">A pagar</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-slate-900 sm:mt-0.5 sm:text-xl dark:text-slate-100">
+            {formatarMoeda(aPagar)}
+          </dd>
+        </div>
+        <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
+          <dt className="text-slate-500 dark:text-slate-400">O saldo cobre</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-emerald-700 sm:mt-0.5 sm:text-xl dark:text-emerald-400">
+            {formatarMoeda(coberto)}
+          </dd>
+        </div>
+        <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
+          <dt className="text-slate-500 dark:text-slate-400">Falta</dt>
+          <dd
+            className={`shrink-0 font-semibold tabular-nums sm:mt-0.5 sm:text-xl ${
+              falta > 0 ? 'text-slate-900 dark:text-slate-100' : 'text-emerald-700 dark:text-emerald-400'
+            }`}
+          >
+            {formatarMoeda(falta)}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="mt-3">
+        <Barra
+          valor={porcentagem(coberto, aPagar)}
+          rotulo={`O saldo cobre ${formatarMoeda(coberto)} dos ${formatarMoeda(aPagar)} a pagar`}
+        />
+      </div>
+
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+        {atrasadas > 0 && (
+          <span className="font-medium text-red-600 dark:text-red-400">
+            {atrasadas} {atrasadas === 1 ? 'atrasada' : 'atrasadas'}
+          </span>
+        )}
+        {vencemHoje > 0 && (
+          <span className="font-medium text-orange-700 dark:text-orange-400">
+            {atrasadas > 0 && '· '}
+            {vencemHoje} {vencemHoje === 1 ? 'vence' : 'vencem'} hoje
+          </span>
+        )}
+        <span>
+          {(atrasadas > 0 || vencemHoje > 0) && '· '}
+          {plano.prazoDecisivo
+            ? `a meta é definida pelo prazo de ${formatarPrazo(plano.prazoDecisivo)}`
+            : 'nenhum prazo define a meta agora'}
+        </span>
+      </p>
+    </section>
   )
 }
 
