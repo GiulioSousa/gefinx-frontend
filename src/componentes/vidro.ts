@@ -1,25 +1,69 @@
 /*
-  O vidro líquido da interface — a barra de abas do celular e todos os cartões —, em camadas de
-  fora para dentro: a sombra difusa que o descola da página; a borda clara e os dois brilhos
-  internos, no alto e embaixo, que desenham a espessura do vidro; o desfoque com saturação do
-  que passa por trás; e o reflexo em gradiente na metade de cima, no `before:`.
+  O vidro da interface em três níveis de elevação, e não um material só. Profundidade é
+  hierarquia: o que está no fundo, o que é cartão e o que flutua por cima de tudo. Até aqui a
+  linha de tabela, o cartão do saldo e a barra de abas usavam o mesmo material, e por isso
+  nenhum deles dizia em que altura estava.
+
+  Em cada nível, de fora para dentro: o fio branco de 0,5px, que delimita a peça; a sombra de
+  contato, curta e fechada, que a encosta na página; a sombra ambiente, larga e aberta, que a
+  levanta; o desfoque com saturação do que passa por trás; e a luz incidindo sobre a peça — o aro
+  com espessura, que refrata a borda, o bisel, que lhe dá parede, e o reflexo especular em 45
+  graus. Tudo isso vem da classe `vidro-luz` do `index.css`, onde a fonte de luz está descrita; a
+  borda de 1px saiu, porque o aro faz o trabalho dela com espessura e direção.
+
+  Escala e elevação são eixos separados, e por isso há classe para cada um: a força da luz vem do
+  tamanho da peça — uma pílula de 40px recebe a diagonal inteira do aro, um cartão de 700px só as
+  quinas —, e a sombra vem de onde a peça está. A barra de abas junta as duas pontas: luz de peça
+  miúda, sombra de flutuante.
 
   É só o material. Forma e espaçamento ficam com quem usa, e o reflexo herda o arredondamento
   de quem o carrega, para servir tanto à pílula da barra quanto ao cartão. O `isolate` faz de
-  cada peça de vidro um contexto de empilhamento próprio, e é isso que deixa o `-z-10` pôr o
-  reflexo entre o fundo e o conteúdo: sem ele, o gradiente branco pintaria por cima do texto.
+  cada peça um contexto de empilhamento próprio, e é isso que deixa o `-z-10` pôr o reflexo
+  entre o fundo e o conteúdo: sem ele, o gradiente branco pintaria por cima do texto.
 
-  Quem pede ao sistema menos transparência recebe o fundo quase opaco — é para quem o texto
-  disputando contraste com o que passa por baixo é um problema de leitura.
+  Quem pede ao sistema menos transparência recebe o fundo opaco — nos dois temas, o que antes
+  só acontecia no claro.
+*/
+
+/*
+  Nível 0 — superfície. O que afunda em vez de levantar: cabeçalho de tabela, trilho de barra,
+  campo de formulário. Sem desfoque e sem sombra, porque não está acima de nada.
+*/
+export const SUPERFICIE = 'bg-slate-900/[0.03] dark:bg-white/[0.03]'
+
+/*
+  Nível 1 — o cartão, o material mais comum da interface.
+
+  O fundo escuro era `slate-900/10` sobre uma página `slate-950`: medido no canvas, o cartão
+  ficava um ponto por canal acima do fundo, razão de 1.01, e toda a separação vinha da borda e
+  da sombra. Com `white/[0.06]` sobre o campo, a razão vai a 1.08 — ainda discreta, mas visível.
 */
 export const VIDRO = [
-  'relative isolate',
-  'border border-white/70 dark:border-white/15',
-  'bg-white/55 dark:bg-slate-900/10 backdrop-blur-sm backdrop-saturate-200',
-  'shadow-[0_12px_32px_-12px_rgb(15_23_43/0.35),inset_0_1px_1px_rgb(255_255_255/0.9),inset_0_-1px_1px_rgb(255_255_255/0.3)]',
-  'dark:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.7),inset_0_1px_1px_rgb(255_255_255/0.15),inset_0_-1px_1px_rgb(255_255_255/0.05)]',
-  'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-linear-to-b before:from-white/60 before:to-transparent before:to-50% dark:before:from-white/10',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900/10',
+  'vidro-luz',
+  'bg-white/70 dark:bg-white/[0.06] backdrop-blur-md backdrop-saturate-150',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+].join(' ')
+
+/*
+  Nível 2 — o que flutua: a barra de abas, o modal, o menu de uma linha e o botão flutuante.
+  Aqui o desfoque pesado se paga, porque só há uma dessas peças na tela de cada vez e ela
+  realmente tem conteúdo passando por baixo. Num cartão, `backdrop-filter` em dúzia custa
+  quadro no celular e não mostra nada.
+*/
+export const VIDRO_FLUTUANTE = [
+  'vidro-luz vidro-luz-forte',
+  'bg-white/75 dark:bg-white/[0.09] backdrop-blur-xl backdrop-saturate-200',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+].join(' ')
+
+/**
+ * O vidro das peças miúdas: a pílula do período, a bolha da aba ativa, o que tem uns 40px de
+ * altura. Mesma luz do cartão, em escala — ver `.vidro-luz-miudo` no `index.css`.
+ */
+export const VIDRO_MIUDO = [
+  'vidro-luz vidro-luz-miudo',
+  'bg-white/70 dark:bg-white/[0.06] backdrop-blur-md backdrop-saturate-150',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /*
@@ -28,10 +72,26 @@ export const VIDRO = [
   Mora aqui, e não em cada lugar, porque os contrastes da PALETA.md foram medidos com ela, e
   uma cópia que mudasse sozinha invalidaria a medição sem ninguém notar.
 */
-export const BOLHA = [
-  'bg-white/75 dark:bg-white/15',
-  'shadow-[0_2px_10px_-2px_rgb(15_23_43/0.25),inset_0_1px_0_rgb(255_255_255/1)]',
-  'dark:shadow-[0_2px_10px_-2px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.2)]',
+export const BOLHA = ['vidro-luz vidro-luz-miudo', 'bg-white/75 dark:bg-white/15'].join(' ')
+
+/**
+ * A barra de abas do celular: miúda como a pílula, solta como o modal — ver
+ * `.vidro-luz-miudo-solto` no `index.css`.
+ */
+export const BARRA_DE_ABAS = [
+  'vidro-luz vidro-luz-miudo vidro-luz-miudo-solto',
+  'bg-white/75 dark:bg-white/[0.09] backdrop-blur-xl backdrop-saturate-200',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+].join(' ')
+
+/**
+ * A barra que atravessa a janela: cabeçalho. Mostra uma beirada só, a de baixo, e é lá que vai
+ * a dupla de linhas do cartão — ver `.vidro-barra` no `index.css`.
+ */
+export const BARRA = [
+  'vidro-barra',
+  'bg-white/60 dark:bg-white/[0.04] backdrop-blur-md backdrop-saturate-150',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /*

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { BOLHA, VIDRO } from './vidro'
+import { BOLHA, VIDRO_MIUDO } from './vidro'
 import {
   DIAS_RECENTES,
   descreverIntervalo,
@@ -72,7 +72,7 @@ export function SeletorDePeriodo({ periodo, aoMudar, descricaoForaDosAtalhos = '
     <div className="flex w-full flex-col gap-1 sm:w-auto">
       <fieldset>
         <legend className="sr-only">Período</legend>
-        <div className={`flex rounded-full p-1 ${VIDRO}`}>
+        <div className={`flex rounded-full p-1 ${VIDRO_MIUDO}`}>
           {OPCOES.map((opcao) => {
             const marcada =
               opcao.dias === undefined

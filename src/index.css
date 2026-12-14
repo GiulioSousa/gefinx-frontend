@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+
+
 /*
   O tema escuro responde a uma classe no <html>, e não à media query que o Tailwind usa por
   padrão: a preferência do sistema é só o ponto de partida, e o botão do cabeçalho permite
@@ -28,4 +30,497 @@
 */
 html:has(dialog:modal) {
   overflow: hidden;
+}
+
+/*
+  O campo — o fundo da página, e a única razão de o vidro ter o que refratar. Desfocar e
+  saturar uma cor chapada não produz nada: até aqui o `backdrop-blur` dos cartões só trabalhava
+  onde o vidro passava por cima de conteúdo, na barra de abas e nos modais.
+
+  São duas manchas enormes presas à janela, e não ao conteúdo: nenhum cartão tem um brilho atrás
+  de si — o que muda é o tom geral da tela de um canto ao outro. É a diferença para os halos
+  verdes que saíram na Etapa 23, que eram manchas atrás de um cartão e liam como sombra colorida.
+
+  A base escura é o `#070A1A` do kit da marca, que até aqui só pintava a splash do app instalado.
+
+  O ruído existe contra o bandeamento: gradiente grande e de cromaticidade baixa faz degraus
+  visíveis em painel de 8 bits, e a granulação os quebra — de passagem, é o que dá textura ao
+  vidro.
+*/
+body {
+  background-color: #f6f8fb;
+}
+
+.dark body {
+  background-color: #070a1a;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    linear-gradient(45deg, oklch(0.91 0.05 232 / 0.4) 0%, transparent 44%),
+    linear-gradient(45deg, transparent 56%, oklch(0.88 0.06 258 / 0.34) 100%),
+    linear-gradient(45deg, transparent 44%, oklch(1 0 0 / 0.5) 50%, transparent 56%);
+}
+
+.dark body::before {
+  background:
+    linear-gradient(45deg, oklch(0.72 0.11 232 / 0.13) 0%, transparent 46%),
+    linear-gradient(45deg, transparent 54%, oklch(0.66 0.1 258 / 0.12) 100%),
+    linear-gradient(45deg, transparent 42%, oklch(1 0 0 / 0.035) 50%, transparent 58%);
+}
+
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23r)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+}
+
+.dark body::after {
+  opacity: 0.035;
+}
+
+/*
+  Só o contraste alto desliga o campo. Transparência reduzida, não: o campo é cor pintada no
+  fundo da página, e não uma camada translúcida sobre conteúdo — ele não disputa leitura com
+  texto nenhum. Quem desliga os "Efeitos de transparência" do Windows quer o cartão opaco, que
+  é o que o `vidro.ts` entrega; tirar junto o fundo deixaria a tela mais pobre sem ganho de
+  leitura. Vale lembrar que essa preferência está ligada em boa parte das máquinas Windows, e
+  que é por ela que a maioria dos usuários vê a interface.
+*/
+@media (prefers-contrast: more) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
+
+/*
+  A luz sobre o vidro — o que separa liquid glass de glassmorfismo.
+
+  Desfoque, borda e sombra dizem que a peça é translúcida e que está acima da página; nenhum
+  deles diz de onde vem a luz. Aqui há uma fonte, fixa na quina superior esquerda da janela, e
+  dela saem três coisas:
+
+  - o **reflexo especular**, uma faixa clara em 45 graus. Ela é do tamanho da janela
+    (`background-attachment: fixed`), e não de cada cartão: com uma fonte de luz só, a faixa
+    atravessa a tela e cada peça mostra o pedaço que cai sobre ela. Presa ao cartão, ela se
+    repetiria igual em todos, como se cada um tivesse a própria lâmpada;
+  - o **aro**, que acende forte na quina de onde a luz vem e vai apagando ate a quina oposta.
+    A queda e de uma vez so: se o aro voltasse a acender na quina de baixo, como ja tentamos, a
+    aresta de cima apagaria para a direita enquanto a de baixo acenderia para a direita, e as
+    quatro arestas deixariam de contar a mesma historia sobre onde esta a luz;
+  - o **fio externo**, de 0,5px, dando a volta por fora do aro. Em tela de 2x ele cai em um
+    pixel físico, que é o fio fino de verdade e não um 1px disfarçado; em tela de 1x o Chrome
+    o resolve em um pixel mais fraco, e o desenho continua de pé;
+  - o **bisel**, que dá espessura à borda: logo atrás do aro vem uma linha escura — é onde o
+    vidro grosso reflete para dentro de si — e, atrás dela, a parede interna acendendo na
+    direção da luz. São três faixas finas, e é essa sequência clara-escura-clara que o olho
+    lê como espessura, e não como adesivo.
+
+  Tudo isto é pintado, não translúcido. Por isso continua valendo para quem desligou os efeitos
+  de transparência do sistema, que é o caso da maioria das máquinas Windows: ali o corpo do
+  cartão fica opaco, mas a luz continua incidindo sobre ele.
+
+  Uma tentativa que não vingou, registrada para ninguém repetir: dar `backdrop-filter` próprio
+  ao aro, para a quina reamostrar o fundo com mais desfoque e saturação — refração de verdade.
+  O Chrome ignora o `backdrop-filter` de um elemento que tem `mask`, e a moldura depende da
+  máscara para existir. Verificado subindo o brilho para 4x, sem diferença nenhuma na tela.
+
+  O aro usa a máscara de dois retângulos com `mask-composite: exclude`: o de dentro é recortado
+  do de fora, e o que sobra é exatamente a moldura, com o gradiente só nela.
+*/
+@layer components {
+  .vidro-luz {
+    position: relative;
+    isolation: isolate;
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255),
+      0 0 0 1.5px rgb(15 23 43 / 0.14),
+      0 2px 6px -1px rgb(15 23 43 / 0.22),
+      0 18px 40px -14px rgb(15 23 43 / 0.45),
+      inset 0 0 0 3px rgb(15 23 43 / 0.16),
+      inset 3px 4px 10px -5px rgb(255 255 255 / 0.95),
+      inset -3px -4px 10px -5px rgb(255 255 255 / 0.5);
+  }
+
+  /*
+    No tema escuro a beirada do cartão são três bordas coladas, de fora para dentro: um fio
+    branco de 0,5px, uma faixa preta de 1,5px, e outro fio
+    branco de 0,5px. A do meio mora no `::after`; as duas de fora saem daqui.
+
+    A borda 3 não tem pseudo-elemento sobrando — o `::before` é o reflexo do cartão e o
+    `::after` é a borda 2 —, então ela é o que resta de uma faixa branca de 2px depois que a
+    borda 2, que é opaca, cobre 1,5px dela. Por isso a borda 2 não pode ganhar alfa: o branco
+    de baixo vazaria por ela.
+
+    Saíram daqui, para sobrarem três bordas e não cinco: a linha de assentamento de 1,5px, que
+    ficava por fora da borda 1, e a linha escura de 3px do bisel, que apareceria como um quarto
+    fio logo depois da borda 3. O brilho interno do bisel fica.
+  */
+  .dark .vidro-luz {
+    box-shadow:
+      /* borda 1 */
+      0 0 0 0.5px rgb(255 255 255),
+      0 2px 6px -1px rgb(0 0 0 / 0.85),
+      0 20px 44px -14px rgb(0 0 0 / 0.95),
+      /* borda 3: 2px de branco, dos quais a borda 2 cobre 1,5px */
+      inset 0 0 0 2px rgb(255 255 255),
+      inset 3px 4px 10px -5px rgb(255 255 255 / 0.22),
+      inset -3px -4px 10px -5px rgb(255 255 255 / 0.1);
+  }
+
+  /* O reflexo: a faixa em 45 graus da janela, e a claridade difusa da quina da luz. */
+  .vidro-luz::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(135deg, oklch(1 0 0 / 0.6) 0%, oklch(1 0 0 / 0.16) 16%, transparent 34%),
+      linear-gradient(
+        45deg,
+        transparent 37%,
+        oklch(0.35 0.04 262 / 0.05) 45%,
+        oklch(1 0 0 / 0.8) 50%,
+        oklch(0.35 0.04 262 / 0.035) 55%,
+        transparent 63%
+      );
+    background-attachment: scroll, fixed;
+    -webkit-mask-image:
+      linear-gradient(rgb(0 0 0 / 0.45) 0 0),
+      linear-gradient(to bottom, #000, transparent 32px),
+      linear-gradient(to top, #000, transparent 32px),
+      linear-gradient(to right, #000, transparent 32px),
+      linear-gradient(to left, #000, transparent 32px);
+    mask-image:
+      linear-gradient(rgb(0 0 0 / 0.45) 0 0),
+      linear-gradient(to bottom, #000, transparent 32px),
+      linear-gradient(to top, #000, transparent 32px),
+      linear-gradient(to right, #000, transparent 32px),
+      linear-gradient(to left, #000, transparent 32px);
+  }
+
+  .dark .vidro-luz::before {
+    background:
+      linear-gradient(135deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.03) 18%, transparent 36%),
+      linear-gradient(
+        45deg,
+        transparent 10%,
+        oklch(1 0 0 / 0.14) 20%,
+        transparent 30%,
+        transparent 70%,
+        oklch(1 0 0 / 0.14) 80%,
+        transparent 90%
+      );
+    background-attachment: scroll, fixed;
+  }
+
+  /*
+    O aro: a moldura de 0,5px que acende onde a luz bate. Fica recuado 1px da beirada, para abrir
+    folga em relação ao fio externo — colado nele, os dois somavam e liam como uma borda só.
+  */
+  .vidro-luz::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    padding: 0.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 1) 0%,
+      oklch(1 0 0 / 0.52) 30%,
+      oklch(1 0 0 / 0.24) 62%,
+      oklch(1 0 0 / 0.12) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /*
+    A borda 2, e os dois reflexos que correm sobre ela.
+
+    O fundo é preto chapado — é o escuro entre os dois fios brancos que dá a espessura, e não
+    um gradiente. Por cima passam dois reflexos em 45 graus, da
+    mesma fonte de luz do cartão, mas em faixas próprias: uma antes e outra depois da faixa do
+    corpo. Como as três são `fixed`, pertencem à janela e não à peça — por isso as três ficam
+    paralelas e na mesma proporção em qualquer cartão da tela, e é por isso que a borda acende
+    em pontos diferentes conforme a peça está mais acima ou mais abaixo.
+
+    As posições: 20%, 50% e 80% da diagonal. O corpo da peça acende só nas duas de fora, com
+    faixas mais largas e muito mais fracas — é a mesma luz atravessando o vidro e batendo na
+    quina, e não duas fontes diferentes. A do meio é só da borda: ali o vidro é atravessado de
+    lado a lado e não há quina para acender no corpo.
+
+    No tema escuro esta borda vale para os três níveis: 1,5px no cartão, 1px no modal e nas
+    peças miúdas. O tema claro continua com o desenho antigo, de fio e aro.
+  */
+  .dark .vidro-luz::after {
+    inset: 0;
+    padding: 1.5px;
+    background-color: rgb(0 0 0);
+    background-image: linear-gradient(
+      45deg,
+      transparent 16.5%,
+      oklch(1 0 0 / 0.95) 20%,
+      transparent 23.5%,
+      transparent 46.5%,
+      oklch(1 0 0 / 0.95) 50%,
+      transparent 53.5%,
+      transparent 76.5%,
+      oklch(1 0 0 / 0.95) 80%,
+      transparent 83.5%
+    );
+    background-attachment: fixed;
+  }
+
+  /* Quem flutua está mais perto da luz: vidro mais grosso, aro e reflexo mais fortes. */
+  .vidro-luz-forte {
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255),
+      0 0 0 1.5px rgb(15 23 43 / 0.16),
+      0 4px 10px -2px rgb(15 23 43 / 0.3),
+      0 30px 64px -22px rgb(15 23 43 / 0.55),
+      inset 0 0 0 4px rgb(15 23 43 / 0.18),
+      inset 4px 5px 12px -6px rgb(255 255 255 / 1),
+      inset -4px -5px 12px -6px rgb(255 255 255 / 0.6);
+  }
+
+  .dark .vidro-luz-forte {
+    box-shadow:
+      /* borda 1 */
+      0 0 0 0.5px rgb(255 255 255),
+      0 4px 10px -2px rgb(0 0 0 / 0.9),
+      0 32px 70px -22px rgb(0 0 0 / 1),
+      /* borda 3: 1,5px de branco, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px rgb(255 255 255),
+      inset 4px 5px 12px -6px rgb(255 255 255 / 0.3),
+      inset -4px -5px 12px -6px rgb(255 255 255 / 0.14);
+  }
+
+  .vidro-luz-forte::after {
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 1) 0%,
+      oklch(1 0 0 / 0.64) 30%,
+      oklch(1 0 0 / 0.32) 62%,
+      oklch(1 0 0 / 0.18) 100%
+    );
+  }
+
+  .dark .vidro-luz-forte::after {
+    inset: 0;
+    padding: 1px;
+    background-color: rgb(0 0 0);
+    background-image: linear-gradient(
+      45deg,
+      transparent 16.5%,
+      oklch(1 0 0 / 0.95) 20%,
+      transparent 23.5%,
+      transparent 46.5%,
+      oklch(1 0 0 / 0.95) 50%,
+      transparent 53.5%,
+      transparent 76.5%,
+      oklch(1 0 0 / 0.95) 80%,
+      transparent 83.5%
+    );
+    background-attachment: fixed;
+  }
+
+  /*
+    O flutuante e maior e tem reflexo mais forte: a moldura cresce junto, para o painel do modal
+    nao acender atras dos rotulos do formulario.
+  */
+  .vidro-luz-forte::before {
+    -webkit-mask-image:
+      linear-gradient(rgb(0 0 0 / 0.42) 0 0),
+      linear-gradient(to bottom, #000, transparent 36px),
+      linear-gradient(to top, #000, transparent 36px),
+      linear-gradient(to right, #000, transparent 36px),
+      linear-gradient(to left, #000, transparent 36px);
+    mask-image:
+      linear-gradient(rgb(0 0 0 / 0.42) 0 0),
+      linear-gradient(to bottom, #000, transparent 36px),
+      linear-gradient(to top, #000, transparent 36px),
+      linear-gradient(to right, #000, transparent 36px),
+      linear-gradient(to left, #000, transparent 36px);
+  }
+
+  .dark .vidro-luz-forte::before {
+    background:
+      linear-gradient(135deg, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0.05) 18%, transparent 36%),
+      linear-gradient(
+        45deg,
+        transparent 8%,
+        oklch(1 0 0 / 0.2) 20%,
+        transparent 32%,
+        transparent 68%,
+        oklch(1 0 0 / 0.2) 80%,
+        transparent 92%
+      );
+    background-attachment: scroll, fixed;
+  }
+
+  /*
+    Peça miúda — pílula, bolha, botão — pede a mesma luz em escala menor.
+
+    O aro cai da quina da luz até a oposta. Numa lâmina de 700px essa queda acende a ponta e
+    deixa a corrida longa no escuro; numa pílula de 40px o trecho aceso cobre quase a peça
+    inteira, e o brilho interno do bisel, que no cartão morre a 10px da borda, vai de ponta a
+    ponta. Resultado: a mesma classe desenhava no período uma borda com o dobro do peso da dos
+    cartões. Aqui o aro perde força e o bisel sai: ficam o fio branco e um aro discreto, que é o
+    que a peça grande mostra de longe.
+  */
+  .vidro-luz-miudo {
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255),
+      0 0 0 1.5px rgb(15 23 43 / 0.12),
+      0 2px 8px -3px rgb(15 23 43 / 0.3);
+  }
+
+  .dark .vidro-luz-miudo {
+    box-shadow:
+      /* borda 1 */
+      0 0 0 0.5px rgb(255 255 255),
+      0 2px 8px -3px rgb(0 0 0 / 0.85),
+      /* borda 3: 1,5px de branco, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px rgb(255 255 255);
+  }
+
+  .vidro-luz-miudo::after {
+    padding: 0.5px;
+    background: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 0.55) 0%,
+      oklch(1 0 0 / 0.2) 36%,
+      oklch(1 0 0 / 0.09) 68%,
+      oklch(1 0 0 / 0.05) 100%
+    );
+  }
+
+  /*
+    Numa peca de 40px a moldura de 32px cobriria tudo: aqui ela encurta para 10px, e o corpo fica
+    mais apagado ainda, porque o rotulo mora a uns 12px da borda. O corpo em 0,2, e nao em 0,3 como
+    nas pecas grandes, e o que mantem o rotulo do periodo escolhido acima de 4,5:1: ali uma das
+    faixas de 45 graus passa exatamente sobre ele.
+  */
+  .vidro-luz-miudo::before {
+    -webkit-mask-image:
+      linear-gradient(rgb(0 0 0 / 0.2) 0 0),
+      linear-gradient(to bottom, #000, transparent 10px),
+      linear-gradient(to top, #000, transparent 10px),
+      linear-gradient(to right, #000, transparent 10px),
+      linear-gradient(to left, #000, transparent 10px);
+    mask-image:
+      linear-gradient(rgb(0 0 0 / 0.2) 0 0),
+      linear-gradient(to bottom, #000, transparent 10px),
+      linear-gradient(to top, #000, transparent 10px),
+      linear-gradient(to right, #000, transparent 10px),
+      linear-gradient(to left, #000, transparent 10px);
+  }
+
+  .dark .vidro-luz-miudo::after {
+    inset: 0;
+    padding: 1px;
+    background-color: rgb(0 0 0);
+    background-image: linear-gradient(
+      45deg,
+      transparent 16.5%,
+      oklch(1 0 0 / 0.95) 20%,
+      transparent 23.5%,
+      transparent 46.5%,
+      oklch(1 0 0 / 0.95) 50%,
+      transparent 53.5%,
+      transparent 76.5%,
+      oklch(1 0 0 / 0.95) 80%,
+      transparent 83.5%
+    );
+    background-attachment: fixed;
+  }
+
+
+  /*
+    A barra de abas do celular é peça miúda e solta da tela ao mesmo tempo: pede a luz das
+    miúdas, que a classe acima dá, e a sombra dos flutuantes, que é esta — ela precisa pairar
+    sobre o conteúdo que passa por baixo. Por isso a sombra mora aqui, e não vem do nível.
+  */
+  .vidro-luz-miudo-solto {
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255),
+      0 0 0 1.5px rgb(15 23 43 / 0.12),
+      0 4px 10px -2px rgb(15 23 43 / 0.3),
+      0 24px 50px -20px rgb(15 23 43 / 0.5);
+  }
+
+  .dark .vidro-luz-miudo-solto {
+    box-shadow:
+      /* borda 1 */
+      0 0 0 0.5px rgb(255 255 255),
+      0 4px 10px -2px rgb(0 0 0 / 0.9),
+      0 26px 56px -22px rgb(0 0 0 / 1),
+      /* borda 3: 1,5px de branco, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px rgb(255 255 255);
+  }
+
+  /*
+    A barra que atravessa a janela de ponta a ponta mostra uma beirada só: a de baixo. O aro em
+    volta não serve aqui — as laterais e o topo cairiam fora da tela, e o que sobraria pareceria
+    uma moldura na janela, não uma peça de vidro. Então a mesma dupla de linhas do cartão vai só
+    naquela beirada: o fio branco por fora, 1px de folga, e o aro logo dentro, aceso na ponta de
+    onde vem a luz e apagando para a direita.
+  */
+  .vidro-barra {
+    position: relative;
+    box-shadow:
+      0 0.5px 0 0 rgb(255 255 255),
+      0 1.5px 0 0 rgb(15 23 43 / 0.12),
+      0 8px 20px -12px rgb(15 23 43 / 0.35);
+  }
+
+  .dark .vidro-barra {
+    box-shadow:
+      0 0.5px 0 0 rgb(255 255 255),
+      0 1.5px 0 0 rgb(0 0 0 / 0.9),
+      0 10px 24px -14px rgb(0 0 0 / 0.95);
+  }
+
+  .vidro-barra::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 1px 0;
+    height: 0.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      oklch(1 0 0 / 0.9) 0%,
+      oklch(1 0 0 / 0.3) 55%,
+      oklch(1 0 0 / 0.12) 100%
+    );
+  }
+
+  .dark .vidro-barra::after {
+    background: linear-gradient(
+      90deg,
+      oklch(1 0 0 / 0.32) 0%,
+      oklch(1 0 0 / 0.11) 55%,
+      oklch(1 0 0 / 0.04) 100%
+    );
+  }
 }

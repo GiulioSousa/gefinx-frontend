@@ -9,7 +9,7 @@ import { FormularioTrocaDeSenha } from './FormularioTrocaDeSenha'
 import { Modal } from './Modal'
 import { MenuFlutuante, OpcaoDoMenu } from './MenuFlutuante'
 import { Logo, Simbolo } from './Logo'
-import { BOLHA, VIDRO } from './vidro'
+import { BARRA, BARRA_DE_ABAS, BOLHA } from './vidro'
 
 const linkClasse = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
@@ -171,8 +171,8 @@ export function Layout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div className="min-h-screen">
+      <header className={BARRA}>
         <div className="mx-auto max-w-5xl px-4">
           <div className="flex items-center justify-between py-3">
             {/* A logo no lugar do nome escrito: o mesmo "GeFinX" que o leitor de tela
@@ -299,7 +299,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Solta das bordas, e não colada ao pé da tela: o conteúdo passa por baixo e em
           volta dela, que é o que dá ao vidro alguma coisa para desfocar. */}
       <nav aria-label="Navegação principal" className="fixed inset-x-4 bottom-3 z-10 sm:hidden">
-        <div className={`rounded-full p-1.5 ${VIDRO}`}>
+        <div className={`rounded-full p-1.5 ${BARRA_DE_ABAS}`}>
           <div className="relative flex">
             {indiceAtivo >= 0 && (
               <span

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { VIDRO } from './vidro'
+import { VIDRO_FLUTUANTE } from './vidro'
 
 const MARGEM = 8
 
@@ -125,7 +125,7 @@ export function MenuFlutuante({ ancora, aoFechar, rotulo, id, children }: MenuFl
     // O vidro vai num filho: o `relative` dele desfaria o `fixed` com que o popover se prende
     // à tela, e o menu passaria a se posicionar pela página.
     <div ref={menuRef} id={id} popover="manual" role="group" aria-label={rotulo} className="m-0 inset-auto overflow-visible bg-transparent p-0">
-      <div className={`flex min-w-44 flex-col gap-0.5 rounded-lg p-1.5 ${VIDRO}`}>{children}</div>
+      <div className={`flex min-w-44 flex-col gap-0.5 rounded-lg p-1.5 ${VIDRO_FLUTUANTE}`}>{children}</div>
     </div>
   )
 }

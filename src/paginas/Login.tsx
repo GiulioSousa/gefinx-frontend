@@ -36,7 +36,7 @@ export function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950 px-4">
+    <div className="relative flex min-h-screen items-center justify-center px-4">
       {/* Fora do Layout não há cabeçalho onde encaixar o botão, e trocar o tema só
           depois de entrar deixaria a primeira tela do app fora do controle do usuário. */}
       <BotaoDeTema className="absolute right-4 top-4" />

@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
-import { VIDRO } from './vidro'
+import { VIDRO_FLUTUANTE } from './vidro'
 
 interface ModalProps {
   titulo: string
@@ -69,7 +69,7 @@ export function Modal({ titulo, aoFechar, fecharAoTocarFora = true, children }: 
     >
       {/* O véu em volta clareia em vez de escurecer: sobre um fundo escurecido, o vidro
           ficaria cinza, e o texto auxiliar e as mensagens de erro cairiam abaixo de AA. */}
-      <div className={`flex max-h-[calc(100dvh-2rem)] flex-col rounded-lg ${VIDRO}`}>
+      <div className={`flex max-h-[calc(100dvh-2rem)] flex-col rounded-lg ${VIDRO_FLUTUANTE}`}>
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
           <h2 id={idDoTitulo} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
             {titulo}

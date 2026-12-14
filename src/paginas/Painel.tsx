@@ -13,7 +13,7 @@ import { Modal } from '../componentes/Modal'
 import { SeletorDePeriodo } from '../componentes/SeletorDePeriodo'
 import { ValorDaTransacao } from '../componentes/ValorDaTransacao'
 import { intervaloDoPeriodo, mesAtual, nomeDoMes, type Periodo } from '../componentes/periodo'
-import { VIDRO } from '../componentes/vidro'
+import { SUPERFICIE, VIDRO } from '../componentes/vidro'
 
 /**
  * Quantos meses o resumo do relatório traz, do mais recente para trás. Três respondem à
@@ -525,7 +525,7 @@ function UltimasTransacoes({ transacoes }: { transacoes: Transacao[] }) {
           </ul>
 
           <table className="mt-2 hidden w-full text-left text-sm sm:table">
-            <thead className="text-slate-500 dark:text-slate-400">
+            <thead className={`text-slate-500 dark:text-slate-400 ${SUPERFICIE}`}>
               <tr>
                 <th className="px-5 py-2 font-medium">Descrição</th>
                 <th className="px-5 py-2 font-medium">Categoria</th>
