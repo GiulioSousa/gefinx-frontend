@@ -35,7 +35,9 @@ html:has(dialog:modal) {
 /*
   O campo — o fundo da página, e a única razão de o vidro ter o que refratar. Desfocar e
   saturar uma cor chapada não produz nada: até aqui o `backdrop-blur` dos cartões só trabalhava
-  onde o vidro passava por cima de conteúdo, na barra de abas e nos modais.
+  onde o vidro passava por cima de conteúdo, na barra de abas e nos modais. Depois os cartões
+  perderam o desfoque, que custava quadros na rolagem do celular (ver `vidro.ts`): o campo
+  continua dando o tom que atravessa a tela, e é ele que se vê através do cartão translúcido.
 
   São duas manchas enormes presas à janela, e não ao conteúdo: nenhum cartão tem um brilho atrás
   de si — o que muda é o tom geral da tela de um canto ao outro. É a diferença para os halos
