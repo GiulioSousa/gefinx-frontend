@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/GiulioSousa/gefinx-frontend/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Funcionalidades
+
+* **layout:** da profundidade ao vidro com campo, luz e niveis de elevacao ([13d14f0](https://github.com/GiulioSousa/gefinx-frontend/commit/13d14f0ba17d68ba91c0054524cec65901a54918))
+* **painel:** resume o relatorio e os gastos por categoria ([63632f0](https://github.com/GiulioSousa/gefinx-frontend/commit/63632f0f238a79ee1c08d08cb2d0bdf8a78defb8))
+* **planejamento:** poe o resumo ao lado da meta e os cartoes em duas colunas ([3463907](https://github.com/GiulioSousa/gefinx-frontend/commit/3463907d9dbf608607b40830e3d6f731926e2a5e))
+
+
+### Desempenho
+
+* **layout:** tira a luz presa a janela das telas de toque ([04b5df4](https://github.com/GiulioSousa/gefinx-frontend/commit/04b5df4a26d09e2145d57e8a0066ebfcde3a6631))
+* **layout:** tira o desfoque dos cartoes e deixa so nas pecas flutuantes ([a8889c3](https://github.com/GiulioSousa/gefinx-frontend/commit/a8889c37d24103924758d422608cb628d61891b2))
+
 ## [0.3.0](https://github.com/GiulioSousa/gefinx-frontend/compare/v0.2.0...v0.3.0) (2026-12-04)
 
 Etiquetas, dízimo e a sessão fora do `localStorage`. Cada despesa planejada aceita até três
