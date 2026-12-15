@@ -114,7 +114,8 @@ body::after {
   - o **reflexo especular**, uma faixa clara em 45 graus. Ela é do tamanho da janela
     (`background-attachment: fixed`), e não de cada cartão: com uma fonte de luz só, a faixa
     atravessa a tela e cada peça mostra o pedaço que cai sobre ela. Presa ao cartão, ela se
-    repetiria igual em todos, como se cada um tivesse a própria lâmpada;
+    repetiria igual em todos, como se cada um tivesse a própria lâmpada. Na tela de toque ela
+    sai, pelo custo da repintura na rolagem — ver o fim desta camada;
   - o **aro**, que acende forte na quina de onde a luz vem e vai apagando ate a quina oposta.
     A queda e de uma vez so: se o aro voltasse a acender na quina de baixo, como ja tentamos, a
     aresta de cima apagaria para a direita enquanto a de baixo acenderia para a direita, e as
@@ -524,5 +525,40 @@ body::after {
       oklch(1 0 0 / 0.11) 55%,
       oklch(1 0 0 / 0.04) 100%
     );
+  }
+
+  /*
+    Na tela de toque, a luz não fica presa à janela. Um fundo com `background-attachment: fixed`
+    dentro da página obriga o Chrome a repintar a peça inteira a cada quadro da rolagem, porque
+    o pedaço da faixa que cai sobre ela muda junto com a posição. Com dezenas de cartões, cada um
+    com máscara de cinco camadas, a repintura não cabe num quadro: medido num celular emulado, uma
+    rolagem do Planejamento passava 5,4 a 6,8 s pintando, a 300 a 600 ms por pintura; sem o
+    fixed, 0,4 a 0,5 s, a uns 10 ms por pintura. No celular de verdade, a rolagem travava.
+
+    Aqui saem, então, as três peças presas à janela: a faixa especular de 45 graus do reflexo
+    (claro e escuro), e os riscos de luz que correm pelo aro do tema escuro, que viram a faixa
+    preta lisa. Fica o brilho da quina superior esquerda, que rola com a peça e continua contando
+    que a luz vem de um lado só. Sem a faixa, não há o que se repita igual em todo cartão.
+
+    O critério é `hover: none`, a tela cujo ponteiro principal é o dedo, e não a largura: uma janela
+    estreita no desktop rola pelo mouse, num processador que dá conta da repintura, e mantém a luz
+    inteira.
+  */
+  @media (hover: none) {
+    .vidro-luz::before {
+      background: linear-gradient(135deg, oklch(1 0 0 / 0.6) 0%, oklch(1 0 0 / 0.16) 16%, transparent 34%);
+    }
+    .dark .vidro-luz::before {
+      background: linear-gradient(135deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.03) 18%, transparent 36%);
+    }
+    .dark .vidro-luz-forte::before {
+      background: linear-gradient(135deg, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0.05) 18%, transparent 36%);
+    }
+    .dark .vidro-luz::after,
+    .dark .vidro-luz-forte::after,
+    .dark .vidro-luz-miudo::after {
+      background-image: none;
+      background-attachment: scroll;
+    }
   }
 }
