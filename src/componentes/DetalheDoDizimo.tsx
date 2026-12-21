@@ -16,12 +16,12 @@ interface DetalheDoDizimoProps {
 }
 
 /**
- * A conta do mês por inteiro — receitas, o que desconta, a base e os 10% —, as frações pagas
- * e o que falta. O que passa do devido aparece como oferta, e não como crédito: não abate o
- * mês seguinte.
+ * A conta do mês por inteiro — receitas, o que desconta, a base e os 10% —, o que veio sem pagar
+ * dos meses passados, as frações pagas e o que falta. O que passa do devido somado ao anterior
+ * aparece como oferta, e não como crédito: não abate o mês seguinte.
  */
 export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: DetalheDoDizimoProps) {
-  const oferta = Math.max(0, dizimo.pago - dizimo.devido)
+  const oferta = Math.max(0, dizimo.pago - dizimo.devido - dizimo.anterior)
 
   return (
     <div className="space-y-4">
@@ -30,6 +30,7 @@ export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: D
         <Linha rotulo="Despesas que descontam" valor={-dizimo.deducoes} />
         <Linha rotulo="Base" valor={dizimo.base} destaque />
         <Linha rotulo="Dízimo (10%)" valor={dizimo.devido} destaque />
+        {dizimo.anterior > 0 && <Linha rotulo="Não pago nos meses anteriores" valor={dizimo.anterior} />}
         <Linha rotulo="Pago" valor={dizimo.pago} />
         {oferta > 0 && <Linha rotulo="Oferta (acima do devido)" valor={oferta} />}
         <Linha rotulo="Restante" valor={dizimo.restante} destaque />

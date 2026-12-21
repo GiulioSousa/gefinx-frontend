@@ -191,8 +191,9 @@ export interface FracaoDoDizimo {
 }
 
 /**
- * Um mês de dízimo: `receitas − deducoes = base`, e 10% dela é o `devido`. `restante` é o
- * devido menos o `pago`, e não fica negativo: o que passa do devido é oferta.
+ * Um mês de dízimo: `receitas − deducoes = base`, e 10% dela é o `devido`. `anterior` é o que os
+ * meses passados deixaram de pagar, que passa para o mês seguinte. `restante` é o devido mais o
+ * anterior, menos o `pago`, e não fica negativo: o que passa disso é oferta.
  */
 export interface DizimoDoMes {
   mes: string
@@ -202,6 +203,7 @@ export interface DizimoDoMes {
   deducoes: number
   base: number
   devido: number
+  anterior: number
   pago: number
   restante: number
   pagamentos: FracaoDoDizimo[]
@@ -249,8 +251,8 @@ export interface CustoDiario {
  * `folgaDeHoje` é o motivo de hoje não contar como dia de trabalho — "Domingo", o nome do
  * feriado, a descrição do período —, e nulo quando conta.
  *
- * `itens` mistura despesas e meses de dízimo com restante, na ordem do prazo: `dizimo` nulo
- * é despesa.
+ * `itens` mistura despesas e o dízimo do mês, quando tem restante, na ordem do prazo: `dizimo`
+ * nulo é despesa.
  */
 export interface Planejamento {
   hoje: string
@@ -262,7 +264,10 @@ export interface Planejamento {
   prazoDecisivo: string | null
   folgaDeHoje: string | null
   itens: (ItemDoPlanejamento | ItemDoDizimo)[]
-  /** O mês de hoje, quitado ou não, e os anteriores com restante. Vazio sem o dízimo ativo. */
+  /**
+   * O mês de hoje, quitado ou não. Os anteriores não vêm: o que deixaram de pagar já está no
+   * `anterior` dele. Vazio sem o dízimo ativo.
+   */
   dizimos: DizimoDoMes[]
 }
 

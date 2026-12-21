@@ -773,8 +773,8 @@ export function Planejamento() {
             categoriaInicial={categoriaDaUltimaFracao(pagamentoDoDizimo)}
             aviso={
               <>
-                A fração entra como despesa em Transações e abate o restante do mês. O que passar do devido fica como
-                oferta. Para desfazer, use Desfazer na fração ou exclua a transação.
+                A fração entra como despesa em Transações e abate o restante do mês. O que passar do restante fica
+                como oferta. Para desfazer, use Desfazer na fração ou exclua a transação.
               </>
             }
             aoSalvar={pagarDizimo}
@@ -820,12 +820,12 @@ function CartaoDoDizimo({
           <span className="flex items-start justify-between gap-3">
             <span className="font-medium text-slate-900 dark:text-slate-100">{dizimo.descricao}</span>
             <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              {dizimo.devido > 0 ? 'Quitado' : 'Nada devido'}
+              {dizimo.devido + dizimo.anterior > 0 ? 'Quitado' : 'Nada devido'}
             </span>
           </span>
           <span className="block text-sm text-slate-600 dark:text-slate-300">
-            {dizimo.devido > 0
-              ? `${formatarMoeda(dizimo.pago)} pagos de ${formatarMoeda(dizimo.devido)}. Novas receitas do mês reabrem o restante.`
+            {dizimo.devido + dizimo.anterior > 0
+              ? `${formatarMoeda(dizimo.pago)} pagos de ${formatarMoeda(dizimo.devido + dizimo.anterior)}. Novas receitas do mês reabrem o restante.`
               : 'Ainda não há receita no mês. O dízimo cresce a cada receita lançada.'}
           </span>
         </button>
@@ -850,6 +850,7 @@ function CartaoDoDizimo({
           <span>até {formatarPrazo(item.prazo)}</span>
           <span>
             · {formatarMoeda(dizimo.devido)} devidos
+            {dizimo.anterior > 0 && <> + {formatarMoeda(dizimo.anterior)} dos meses anteriores</>}
             {dizimo.pago > 0 && <>, {formatarMoeda(dizimo.pago)} pagos</>}
           </span>
           {selo && (
