@@ -348,8 +348,15 @@ export interface MesDoRelatorio {
   saldoAoFim: number
 }
 
+/**
+ * `mediaAnterior` é a média da categoria nos 3 meses antes do mês pedido, dividida só pelos
+ * `mesesNaMedia` em que houve algum lançamento — quem começou há pouco não tem a média diluída.
+ * Nula quando nenhum desses meses teve movimento.
+ */
 export interface TotalDaCategoria {
   categoriaId: number
   nome: string
   total: number
+  mediaAnterior: number | null
+  mesesNaMedia: number
 }

@@ -59,13 +59,32 @@ function chaveDoMes(data: Date): string {
   return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`
 }
 
-function intervalo(quantidade: Quantidade): { inicio: string; fim: string } {
+/**
+ * O período mostrado vai de `inicio` a `fim`, o mês de hoje. `base` é o mês antes do início: ele
+ * vem junto só para o primeiro mês da tabela ter com quem se comparar, e não aparece.
+ */
+function intervalo(quantidade: Quantidade): { base: string; inicio: string; fim: string } {
   const hoje = new Date()
   return {
+    base: chaveDoMes(new Date(hoje.getFullYear(), hoje.getMonth() - quantidade, 1)),
     inicio: chaveDoMes(new Date(hoje.getFullYear(), hoje.getMonth() - (quantidade - 1), 1)),
     fim: chaveDoMes(hoje),
   }
 }
+
+/** "+R$ 250,00": o sinal à vista, porque o resultado tanto sobra quanto falta. */
+function formatarComSinal(valor: number): string {
+  return valor > 0 ? `+${formatarMoeda(valor)}` : formatarMoeda(valor)
+}
+
+function porcentagem(valor: number): string {
+  return `${Math.abs(Math.round(valor)).toLocaleString('pt-BR')}%`
+}
+
+const POSITIVO = 'text-emerald-700 dark:text-emerald-400'
+const NEGATIVO = 'text-red-600 dark:text-red-400'
+const NEUTRO = 'text-slate-500 dark:text-slate-400'
+
 
 /** O topo do eixo: o maior valor arredondado para cima em 1, 2 ou 5 vezes uma potência de 10. */
 function topoDoEixo(maior: number): number {
@@ -80,6 +99,7 @@ function topoDoEixo(maior: number): number {
 export function Relatorios() {
   const [quantidade, setQuantidade] = useState<Quantidade>(12)
   const [meses, setMeses] = useState<MesDoRelatorio[] | null>(null)
+  const [mesAntesDoPeriodo, setMesAntesDoPeriodo] = useState<MesDoRelatorio | null>(null)
   const [selecionado, setSelecionado] = useState<string | null>(null)
   const [atualizando, setAtualizando] = useState(false)
   const [erro, setErro] = useState('')
@@ -88,14 +108,16 @@ export function Relatorios() {
     let cancelado = false
 
     async function carregar() {
-      const { inicio, fim } = intervalo(quantidade)
+      const { base, inicio, fim } = intervalo(quantidade)
       try {
-        const resultado = await buscarRelatorioMensal(inicio, fim)
+        const resultado = await buscarRelatorioMensal(base, fim)
+        const visiveis = resultado.filter((item) => item.mes >= inicio)
         if (!cancelado) {
-          setMeses(resultado)
+          setMeses(visiveis)
+          setMesAntesDoPeriodo(resultado.find((item) => item.mes === base) ?? null)
           setErro('')
           // O mês escolhido continua escolhido se ainda está no intervalo; senão, o atual.
-          setSelecionado((atual) => (atual && resultado.some((item) => item.mes === atual) ? atual : fim))
+          setSelecionado((atual) => (atual && visiveis.some((item) => item.mes === atual) ? atual : fim))
         }
       } catch (excecao) {
         if (!cancelado) {
@@ -134,9 +156,17 @@ export function Relatorios() {
 
       {meses && (
         <div aria-busy={atualizando} className={`space-y-6 transition-opacity ${atualizando ? 'opacity-60' : ''}`}>
+          <ResumoDoPeriodo meses={meses} aoSelecionar={setSelecionado} />
           <GraficoMensal meses={meses} selecionado={selecionado} aoSelecionar={setSelecionado} />
-          <TabelaMensal meses={meses} selecionado={selecionado} aoSelecionar={setSelecionado} />
-          {selecionado && <TotaisPorCategoria mes={selecionado} />}
+          <TabelaMensal
+            meses={meses}
+            mesAntesDoPeriodo={mesAntesDoPeriodo}
+            selecionado={selecionado}
+            aoSelecionar={setSelecionado}
+          />
+          {selecionado && (
+            <TotaisPorCategoria mes={selecionado} emAndamento={selecionado === meses[meses.length - 1]?.mes} />
+          )}
         </div>
       )}
     </div>
@@ -167,6 +197,109 @@ function SeletorDeQuantidade({ quantidade, aoMudar }: { quantidade: Quantidade; 
         })}
       </div>
     </fieldset>
+  )
+}
+
+/**
+ * O período inteiro em poucas linhas: quanto entrou, quanto saiu, o que sobrou e que parte da
+ * receita isso é. Depois, a média por mês e os meses de melhor e de pior resultado.
+ *
+ * **O mês de hoje fica fora da média e da escolha do melhor e do pior**: ele ainda está
+ * acontecendo, e meio mês de gastos pareceria um mês econômico. Ficam fora também os meses sem
+ * nenhum lançamento, que só diluiriam a média de quem começou a usar o sistema há pouco. Nos
+ * totais, ao contrário, ele entra: é dinheiro que já entrou e saiu.
+ */
+function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoSelecionar: (mes: string) => void }) {
+  const entrou = meses.reduce((total, mes) => total + mes.receitas, 0)
+  const saiu = meses.reduce((total, mes) => total + mes.despesas, 0)
+  const resultado = entrou - saiu
+  const parte = entrou > 0 ? (resultado / entrou) * 100 : null
+
+  const fechados = meses.slice(0, -1).filter((mes) => mes.receitas > 0 || mes.despesas > 0)
+  const mediaDeEntrada = fechados.length > 0 ? fechados.reduce((total, mes) => total + mes.receitas, 0) / fechados.length : null
+  const mediaDeSaida = fechados.length > 0 ? fechados.reduce((total, mes) => total + mes.despesas, 0) / fechados.length : null
+  const porResultado = [...fechados].sort((a, b) => b.resultado - a.resultado)
+  const melhor = porResultado.length >= 2 ? porResultado[0] : null
+  const pior = porResultado.length >= 2 ? porResultado[porResultado.length - 1] : null
+
+  return (
+    <section aria-labelledby="titulo-periodo" className={`space-y-4 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="titulo-periodo" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          No período
+        </h2>
+        <span className="text-sm text-slate-500 dark:text-slate-400">
+          {mesDaTabela(meses[0].mes)} a {mesDaTabela(meses[meses.length - 1].mes)}
+        </span>
+      </div>
+
+      {/* Em linhas no celular, onde três valores lado a lado não cabem; em colunas a partir de sm. */}
+      <dl className="grid gap-2 sm:grid-cols-3 sm:gap-4">
+        <ValorDoPeriodo rotulo="Entrou" valor={formatarMoeda(entrou)} />
+        <ValorDoPeriodo rotulo="Saiu" valor={formatarMoeda(saiu)} />
+        <ValorDoPeriodo
+          rotulo="Resultado"
+          valor={formatarComSinal(resultado)}
+          classe={resultado < 0 ? NEGATIVO : 'text-slate-900 dark:text-slate-100'}
+        />
+      </dl>
+
+      <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+        {parte !== null && (
+          <p>
+            {resultado >= 0 ? (
+              <>
+                Sobraram <strong className={POSITIVO}>{porcentagem(parte)}</strong> do que entrou.
+              </>
+            ) : (
+              <>
+                Saiu <strong className={NEGATIVO}>{porcentagem(parte)}</strong> a mais do que entrou.
+              </>
+            )}
+          </p>
+        )}
+        {mediaDeEntrada !== null && mediaDeSaida !== null && (
+          <p>
+            Por mês, em média, entram <strong className="text-slate-900 dark:text-slate-100">{formatarMoeda(mediaDeEntrada)}</strong> e
+            saem <strong className="text-slate-900 dark:text-slate-100">{formatarMoeda(mediaDeSaida)}</strong>{' '}
+            <span className={NEUTRO}>
+              ({fechados.length} {fechados.length === 1 ? 'mês fechado' : 'meses fechados'} com lançamentos)
+            </span>
+          </p>
+        )}
+      </div>
+
+      {melhor && pior && (
+        <div className="flex flex-wrap gap-2 text-sm">
+          <MesDeDestaque rotulo="Melhor mês" mes={melhor} aoSelecionar={aoSelecionar} />
+          <MesDeDestaque rotulo="Pior mês" mes={pior} aoSelecionar={aoSelecionar} />
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ValorDoPeriodo({ rotulo, valor, classe = 'text-slate-900 dark:text-slate-100' }: { rotulo: string; valor: string; classe?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 sm:block">
+      <dt className="text-sm text-slate-500 dark:text-slate-400">{rotulo}</dt>
+      <dd className={`font-semibold tabular-nums sm:mt-0.5 sm:text-lg ${classe}`}>{valor}</dd>
+    </div>
+  )
+}
+
+/** Tocar leva o mês ao gráfico, à tabela e às categorias, como tocar nele no gráfico. */
+function MesDeDestaque({ rotulo, mes, aoSelecionar }: { rotulo: string; mes: MesDoRelatorio; aoSelecionar: (mes: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => aoSelecionar(mes.mes)}
+      className={`rounded-full px-3 py-1 text-left transition-colors hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:hover:bg-white/10 ${VIDRO}`}
+    >
+      <span className="text-slate-500 dark:text-slate-400">{rotulo}: </span>
+      <span className="font-medium text-slate-900 dark:text-slate-100">{mesDaTabela(mes.mes)}</span>{' '}
+      <span className={`tabular-nums ${mes.resultado < 0 ? NEGATIVO : POSITIVO}`}>{formatarComSinal(mes.resultado)}</span>
+    </button>
   )
 }
 
@@ -316,40 +449,55 @@ function Dica({ mes, posicao }: { mes: MesDoRelatorio; posicao: number }) {
 /**
  * Os mesmos números do gráfico, e o saldo com que cada mês terminou. É a leitura completa sem
  * depender de cor nem de passar o dedo: o gráfico mostra a forma, a tabela os valores.
+ *
+ * Abaixo das despesas, quanto elas mudaram sobre o mês anterior — o primeiro mês se compara com
+ * `mesAntesDoPeriodo`, que vem só para isso. Subir é vermelho e descer é verde, mas a seta e o
+ * texto lido pelo leitor de tela dizem o mesmo sem a cor.
  */
-function TabelaMensal({ meses, selecionado, aoSelecionar }: PropsDosMeses) {
-  const celula = 'px-2 py-2 text-right tabular-nums whitespace-nowrap sm:px-3'
+function TabelaMensal({
+  meses,
+  mesAntesDoPeriodo,
+  selecionado,
+  aoSelecionar,
+}: PropsDosMeses & { mesAntesDoPeriodo: MesDoRelatorio | null }) {
+  const celula = 'px-1.5 py-2 text-right tabular-nums whitespace-nowrap align-top sm:px-3'
+  const linhas = meses.map((mes, indice) => ({ mes, anterior: indice === 0 ? mesAntesDoPeriodo : meses[indice - 1] }))
   return (
     <section aria-labelledby="titulo-tabela" className={`rounded-lg ${VIDRO}`}>
       <h2 id="titulo-tabela" className="px-4 pt-4 text-base font-semibold text-slate-900 sm:px-5 dark:text-slate-100">
         Mês a mês
       </h2>
       {/*
-        Abaixo de `sm` o resultado sai: é receitas menos despesas, as duas na mesma linha, e
-        sem ele as quatro colunas cabem em 375px — com ele, o saldo no fim, que é o que só a
-        tabela mostra, ficava escondido atrás da rolagem. A rolagem fica como reserva para
-        valores na casa dos milhões, e só dentro do cartão.
+        Abaixo de `sm` a coluna do resultado sai — com ela, o saldo no fim ficava escondido atrás
+        da rolagem em 375px — e o resultado passa a ser a segunda linha da célula do saldo. Assim
+        o mês que gastou mais do que recebeu aparece também no celular, e não só pelo saldo, que
+        um mês bom anterior encobre. A rolagem fica como reserva para valores na casa dos
+        milhões, e só dentro do cartão.
       */}
       <div className="mt-2 overflow-x-auto pb-2">
-        <table className="w-full text-sm">
+        {/* 13px e colunas mais juntas abaixo de sm: com o saldo na casa dos dez mil, a tabela passava 28px da largura de 375px. */}
+        <table className="w-full text-[13px] sm:text-sm">
           <thead className="text-xs text-slate-500 dark:text-slate-400">
             <tr>
-              <th scope="col" className="py-2 pr-2 pl-3 text-left font-medium sm:pl-5">Mês</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Receitas</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Despesas</th>
+              <th scope="col" className="py-2 pr-1.5 pl-3 text-left font-medium sm:pr-2 sm:pl-5">Mês</th>
+              <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-3">Receitas</th>
+              <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-3">Despesas</th>
               <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell sm:px-3">Resultado</th>
-              <th scope="col" className="py-2 pr-3 pl-2 text-right font-medium sm:pr-5 sm:pl-3">Saldo no fim</th>
+              <th scope="col" className="py-2 pr-3 pl-1.5 text-right font-medium sm:pr-5 sm:pl-3">
+                Saldo no fim
+                <span className="block font-normal sm:hidden">e resultado</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {[...meses].reverse().map((mes) => {
+            {[...linhas].reverse().map(({ mes, anterior }) => {
               const marcado = mes.mes === selecionado
               return (
                 <tr
                   key={mes.mes}
                   className={`border-t border-slate-900/5 dark:border-white/5 ${marcado ? 'bg-slate-900/5 dark:bg-white/10' : ''}`}
                 >
-                  <th scope="row" className="py-2 pr-2 pl-3 text-left font-normal whitespace-nowrap sm:pl-5">
+                  <th scope="row" className="py-2 pr-1.5 pl-3 text-left font-normal whitespace-nowrap align-top sm:pr-2 sm:pl-5">
                     <button
                       type="button"
                       onClick={() => aoSelecionar(mes.mes)}
@@ -363,11 +511,20 @@ function TabelaMensal({ meses, selecionado, aoSelecionar }: PropsDosMeses) {
                     </button>
                   </th>
                   <td className={`${celula} text-slate-700 dark:text-slate-300`}>{formatarMoeda(mes.receitas)}</td>
-                  <td className={`${celula} text-slate-700 dark:text-slate-300`}>{formatarMoeda(mes.despesas)}</td>
+                  <td className={`${celula} text-slate-700 dark:text-slate-300`}>
+                    {formatarMoeda(mes.despesas)}
+                    <VariacaoDasDespesas atual={mes.despesas} anterior={anterior?.despesas} />
+                  </td>
                   <td className={`${celula} hidden sm:table-cell ${mes.resultado < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'}`}>
                     {formatarMoeda(mes.resultado)}
                   </td>
-                  <td className={`${celula} pr-3 font-medium text-slate-900 sm:pr-5 dark:text-slate-100`}>{formatarMoeda(mes.saldoAoFim)}</td>
+                  <td className={`${celula} pr-3 font-medium text-slate-900 sm:pr-5 dark:text-slate-100`}>
+                    {formatarMoeda(mes.saldoAoFim)}
+                    <span className={`block text-[11px] font-normal sm:hidden ${mes.resultado < 0 ? NEGATIVO : NEUTRO}`}>
+                      <span className="sr-only">resultado do mês </span>
+                      {formatarComSinal(mes.resultado)}
+                    </span>
+                  </td>
                 </tr>
               )
             })}
@@ -378,12 +535,31 @@ function TabelaMensal({ meses, selecionado, aoSelecionar }: PropsDosMeses) {
   )
 }
 
+/** Sem mês anterior com gasto não há base: um aumento sobre zero não tem porcentagem. */
+function VariacaoDasDespesas({ atual, anterior }: { atual: number; anterior: number | undefined }) {
+  if (anterior === undefined || anterior <= 0) {
+    return null
+  }
+  const variacao = ((atual - anterior) / anterior) * 100
+  if (Math.round(variacao) === 0) {
+    return <span className={`block text-[11px] ${NEUTRO}`}>= mês anterior</span>
+  }
+  const subiu = variacao > 0
+  return (
+    <span className={`block text-[11px] ${subiu ? NEGATIVO : POSITIVO}`}>
+      <span aria-hidden="true">{subiu ? '▲' : '▼'} </span>
+      {porcentagem(variacao)}
+      <span className="sr-only">{subiu ? ' a mais' : ' a menos'} que no mês anterior</span>
+    </span>
+  )
+}
+
 /**
  * Parte do todo de um mês: cada categoria com o seu total e a fatia do mês. Uma cor só — a do
  * tipo —, porque o que distingue as linhas é o nome escrito ao lado, e não um matiz por
  * categoria, que passaria das oito cores que se consegue separar.
  */
-function TotaisPorCategoria({ mes }: { mes: string }) {
+function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: boolean }) {
   const [tipo, setTipo] = useState<Tipo>('DESPESA')
   const [totais, setTotais] = useState<TotalDaCategoria[] | null>(null)
   const [erro, setErro] = useState('')
@@ -445,6 +621,12 @@ function TotaisPorCategoria({ mes }: { mes: string }) {
 
       {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
 
+      {emAndamento && totais && totais.length > 0 && (
+        <p className={`text-xs ${NEUTRO}`}>
+          O mês ainda está em andamento: a comparação com a média vale para o que já foi lançado.
+        </p>
+      )}
+
       {totais && totais.length === 0 && (
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Nenhuma {tipo === 'DESPESA' ? 'despesa' : 'receita'} neste mês.
@@ -467,11 +649,43 @@ function TotaisPorCategoria({ mes }: { mes: string }) {
                 <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
                   <div className={`h-full rounded-full ${COR[tipo]}`} style={{ width: `${fatia}%` }} />
                 </div>
+                <ComparacaoComAMedia item={item} tipo={tipo} />
               </li>
             )
           })}
         </ul>
       )}
     </section>
+  )
+}
+
+/**
+ * A categoria contra o costume dela: a média dos meses anteriores com lançamento, até três.
+ * Diferença de menos de 5% é "perto": centavos de variação não dizem nada. A cor diz se a
+ * mudança é boa — mais despesa é vermelho, mais receita é verde —, e o texto diz o mesmo.
+ */
+function ComparacaoComAMedia({ item, tipo }: { item: TotalDaCategoria; tipo: Tipo }) {
+  if (item.mediaAnterior === null) {
+    return null
+  }
+  if (item.mediaAnterior === 0) {
+    return <p className={`text-xs ${NEUTRO}`}>Nada nesta categoria nos meses anteriores.</p>
+  }
+  const referencia = item.mesesNaMedia === 1 ? 'do mês anterior' : `da média dos ${item.mesesNaMedia} meses anteriores`
+  const media = formatarMoeda(item.mediaAnterior)
+  const variacao = ((item.total - item.mediaAnterior) / item.mediaAnterior) * 100
+  if (Math.abs(variacao) < 5) {
+    return (
+      <p className={`text-xs ${NEUTRO}`}>
+        Perto {referencia} ({media})
+      </p>
+    )
+  }
+  const acima = variacao > 0
+  const bom = tipo === 'DESPESA' ? !acima : acima
+  return (
+    <p className={`text-xs ${bom ? POSITIVO : NEGATIVO}`}>
+      {porcentagem(variacao)} {acima ? 'acima' : 'abaixo'} {referencia} ({media})
+    </p>
   )
 }
