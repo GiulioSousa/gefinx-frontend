@@ -316,9 +316,15 @@ interface PropsDosMeses {
  *
  * Cada mês é um botão do tamanho da sua faixa inteira: o alvo do toque e do foco é a faixa, e
  * não a barra, que num mês de pouco movimento teria poucos pixels.
+ *
+ * **Começa no primeiro mês com lançamento.** Para quem usa o sistema há três meses, doze meses
+ * eram nove colunas vazias antes das que contam. Só os meses vazios do começo saem: um mês
+ * parado no meio do uso continua, porque ele é informação. A tabela segue com o período inteiro.
  */
-function GraficoMensal({ meses, selecionado, aoSelecionar }: PropsDosMeses) {
+function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMeses) {
   const [destacado, setDestacado] = useState<number | null>(null)
+  const primeiroComLancamento = periodo.findIndex((mes) => mes.receitas > 0 || mes.despesas > 0)
+  const meses = primeiroComLancamento > 0 ? periodo.slice(primeiroComLancamento) : periodo
   const topo = topoDoEixo(Math.max(...meses.map((mes) => Math.max(mes.receitas, mes.despesas))))
   const marcas = [topo, topo / 2, 0]
   const emFoco = destacado === null ? null : meses[destacado]
@@ -411,7 +417,10 @@ function GraficoMensal({ meses, selecionado, aoSelecionar }: PropsDosMeses) {
         </div>
       </div>
 
-      <p className="text-xs text-slate-500 dark:text-slate-400">Toque num mês para ver as categorias dele.</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        {primeiroComLancamento > 0 && <>Desde {mesDaTabela(meses[0].mes)}, o primeiro mês com lançamentos. </>}
+        Toque num mês para ver as categorias dele.
+      </p>
     </section>
   )
 }
@@ -535,6 +544,9 @@ function TabelaMensal({
   )
 }
 
+/** Abaixo do valor no celular, onde a coluna é estreita; ao lado dele a partir de sm. */
+const VARIACAO = 'block text-[11px] sm:ml-2 sm:inline sm:text-xs'
+
 /** Sem mês anterior com gasto não há base: um aumento sobre zero não tem porcentagem. */
 function VariacaoDasDespesas({ atual, anterior }: { atual: number; anterior: number | undefined }) {
   if (anterior === undefined || anterior <= 0) {
@@ -542,11 +554,11 @@ function VariacaoDasDespesas({ atual, anterior }: { atual: number; anterior: num
   }
   const variacao = ((atual - anterior) / anterior) * 100
   if (Math.round(variacao) === 0) {
-    return <span className={`block text-[11px] ${NEUTRO}`}>= mês anterior</span>
+    return <span className={`${VARIACAO} ${NEUTRO}`}>= mês anterior</span>
   }
   const subiu = variacao > 0
   return (
-    <span className={`block text-[11px] ${subiu ? NEGATIVO : POSITIVO}`}>
+    <span className={`${VARIACAO} ${subiu ? NEGATIVO : POSITIVO}`}>
       <span aria-hidden="true">{subiu ? '▲' : '▼'} </span>
       {porcentagem(variacao)}
       <span className="sr-only">{subiu ? ' a mais' : ' a menos'} que no mês anterior</span>
@@ -560,7 +572,7 @@ function VariacaoDasDespesas({ atual, anterior }: { atual: number; anterior: num
  * categoria, que passaria das oito cores que se consegue separar.
  */
 function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: boolean }) {
-  const [tipo, setTipo] = useState<Tipo>('DESPESA')
+  const [tipo, setTipo] = useState<Tipo>('RECEITA')
   const [totais, setTotais] = useState<TotalDaCategoria[] | null>(null)
   const [erro, setErro] = useState('')
   const grupo = useId()
@@ -599,7 +611,7 @@ function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: bo
         <fieldset>
           <legend className="sr-only">Tipo</legend>
           <div className={`flex rounded-full p-1 ${VIDRO}`}>
-            {(['DESPESA', 'RECEITA'] as const).map((opcao) => {
+            {(['RECEITA', 'DESPESA'] as const).map((opcao) => {
               const marcada = opcao === tipo
               return (
                 <label
