@@ -34,6 +34,13 @@ function formatarDia(data: string): string {
   return new Date(`${data}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
+/** O último dia do mês de uma data "aaaa-mm-dd", no mesmo formato — que se compara como texto. */
+function ultimoDiaDoMes(data: string): string {
+  const [ano, mes] = data.split('-').map(Number)
+  const dia = new Date(ano, mes, 0).getDate()
+  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
+}
+
 function porcentagem(parte: number, todo: number): number {
   if (todo <= 0) {
     return 0
@@ -950,8 +957,14 @@ function CartaoDaMeta({ plano, contasDeFora }: { plano: Plano; contasDeFora: Con
 }
 
 /**
- * Em que pé o plano está, somando o que a lista mostra um a um: quanto há a pagar, quanto o
- * saldo de agora já cobre e o que falta. A barra é a mesma leitura em forma de desenho.
+ * Em que pé o mês está: quanto há a pagar até o fim dele, quanto o saldo de agora já cobre e o
+ * que falta. A barra é a mesma leitura em forma de desenho.
+ *
+ * **Só o mês de hoje**, e não a lista inteira. O plano mostra as ocorrências dos próximos 30 dias
+ * (Etapa 33), e na segunda metade do mês a soma juntava o aluguel e as faturas do mês seguinte, que
+ * ainda não são para agora. Entra o que vence até o último dia do mês de hoje, o dízimo dele
+ * incluso; as atrasadas de meses anteriores também, porque continuam devidas. O "hoje" é o do
+ * servidor, no fuso configurado, e não o do aparelho.
  *
  * O que falta é `a pagar menos o saldo`, e não a soma dos `falta` de cada item: aquele número é
  * do acumulado, e somá-lo contaria a mesma sobra de saldo em todos os itens.
@@ -960,11 +973,13 @@ function CartaoDaMeta({ plano, contasDeFora }: { plano: Plano; contasDeFora: Con
  * qual prazo é o que define a meta. Tudo sai do que o servidor já mandou, sem chamada nova.
  */
 function ResumoDoPlano({ plano }: { plano: Plano }) {
-  const aPagar = plano.itens.reduce((total, item) => total + item.valor, 0)
+  const fimDoMes = ultimoDiaDoMes(plano.hoje)
+  const doMes = plano.itens.filter((item) => item.prazo <= fimDoMes)
+  const aPagar = doMes.reduce((total, item) => total + item.valor, 0)
   const coberto = Math.max(0, Math.min(plano.saldoAtual, aPagar))
   const falta = aPagar - coberto
-  const atrasadas = plano.itens.filter((item) => item.situacao === 'ATRASADA').length
-  const vencemHoje = plano.itens.filter((item) => item.situacao === 'VENCE_HOJE').length
+  const atrasadas = doMes.filter((item) => item.situacao === 'ATRASADA').length
+  const vencemHoje = doMes.filter((item) => item.situacao === 'VENCE_HOJE').length
 
   return (
     <section aria-labelledby="titulo-resumo-do-plano" className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
@@ -972,8 +987,9 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
         <h2 id="titulo-resumo-do-plano" className="text-sm text-slate-500 dark:text-slate-400">
           Resumo do plano
         </h2>
+        {/* A data do corte à vista: sem ela, o total menor que a soma da lista pareceria um erro. */}
         <p className="text-sm text-slate-600 dark:text-slate-300">
-          {plano.itens.length} {plano.itens.length === 1 ? 'pendente' : 'pendentes'}
+          {doMes.length} {doMes.length === 1 ? 'pendente' : 'pendentes'} até {formatarDia(fimDoMes)}
         </p>
       </div>
 
