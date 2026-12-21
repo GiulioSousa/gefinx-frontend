@@ -72,6 +72,16 @@ function intervalo(quantidade: Quantidade): { base: string; inicio: string; fim:
   }
 }
 
+/**
+ * Os meses a partir do primeiro com lançamento. Para quem usa o sistema há três meses, doze
+ * meses eram nove linhas e colunas vazias antes das que contam. Só os vazios do começo saem: um
+ * mês parado no meio do uso continua, porque ele é informação. Sem nenhum lançamento, todos ficam.
+ */
+function desdeOPrimeiroLancamento(meses: MesDoRelatorio[]): MesDoRelatorio[] {
+  const primeiro = meses.findIndex((mes) => mes.receitas > 0 || mes.despesas > 0)
+  return primeiro > 0 ? meses.slice(primeiro) : meses
+}
+
 /** "+R$ 250,00": o sinal à vista, porque o resultado tanto sobra quanto falta. */
 function formatarComSinal(valor: number): string {
   return valor > 0 ? `+${formatarMoeda(valor)}` : formatarMoeda(valor)
@@ -229,7 +239,7 @@ function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoS
           No período
         </h2>
         <span className="text-sm text-slate-500 dark:text-slate-400">
-          {mesDaTabela(meses[0].mes)} a {mesDaTabela(meses[meses.length - 1].mes)}
+          {mesDaTabela(desdeOPrimeiroLancamento(meses)[0].mes)} a {mesDaTabela(meses[meses.length - 1].mes)}
         </span>
       </div>
 
@@ -317,14 +327,12 @@ interface PropsDosMeses {
  * Cada mês é um botão do tamanho da sua faixa inteira: o alvo do toque e do foco é a faixa, e
  * não a barra, que num mês de pouco movimento teria poucos pixels.
  *
- * **Começa no primeiro mês com lançamento.** Para quem usa o sistema há três meses, doze meses
- * eram nove colunas vazias antes das que contam. Só os meses vazios do começo saem: um mês
- * parado no meio do uso continua, porque ele é informação. A tabela segue com o período inteiro.
+ * Começa no primeiro mês com lançamento (`desdeOPrimeiroLancamento`), como a tabela.
  */
 function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMeses) {
   const [destacado, setDestacado] = useState<number | null>(null)
-  const primeiroComLancamento = periodo.findIndex((mes) => mes.receitas > 0 || mes.despesas > 0)
-  const meses = primeiroComLancamento > 0 ? periodo.slice(primeiroComLancamento) : periodo
+  const meses = desdeOPrimeiroLancamento(periodo)
+  const cortado = meses.length < periodo.length
   const topo = topoDoEixo(Math.max(...meses.map((mes) => Math.max(mes.receitas, mes.despesas))))
   const marcas = [topo, topo / 2, 0]
   const emFoco = destacado === null ? null : meses[destacado]
@@ -418,7 +426,7 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        {primeiroComLancamento > 0 && <>Desde {mesDaTabela(meses[0].mes)}, o primeiro mês com lançamentos. </>}
+        {cortado && <>Desde {mesDaTabela(meses[0].mes)}, o primeiro mês com lançamentos. </>}
         Toque num mês para ver as categorias dele.
       </p>
     </section>
@@ -457,7 +465,8 @@ function Dica({ mes, posicao }: { mes: MesDoRelatorio; posicao: number }) {
 
 /**
  * Os mesmos números do gráfico, e o saldo com que cada mês terminou. É a leitura completa sem
- * depender de cor nem de passar o dedo: o gráfico mostra a forma, a tabela os valores.
+ * depender de cor nem de passar o dedo: o gráfico mostra a forma, a tabela os valores. Como o
+ * gráfico, começa no primeiro mês com lançamento.
  *
  * Abaixo das despesas, quanto elas mudaram sobre o mês anterior — o primeiro mês se compara com
  * `mesAntesDoPeriodo`, que vem só para isso. Subir é vermelho e descer é verde, mas a seta e o
@@ -470,7 +479,12 @@ function TabelaMensal({
   aoSelecionar,
 }: PropsDosMeses & { mesAntesDoPeriodo: MesDoRelatorio | null }) {
   const celula = 'px-1.5 py-2 text-right tabular-nums whitespace-nowrap align-top sm:px-3'
-  const linhas = meses.map((mes, indice) => ({ mes, anterior: indice === 0 ? mesAntesDoPeriodo : meses[indice - 1] }))
+  // A comparação usa o período inteiro, e só depois os meses vazios do começo saem: o primeiro
+  // mês mostrado continua se comparando com o de antes dele.
+  const mostrados = desdeOPrimeiroLancamento(meses).length
+  const linhas = meses
+    .map((mes, indice) => ({ mes, anterior: indice === 0 ? mesAntesDoPeriodo : meses[indice - 1] }))
+    .slice(meses.length - mostrados)
   return (
     <section aria-labelledby="titulo-tabela" className={`rounded-lg ${VIDRO}`}>
       <h2 id="titulo-tabela" className="px-4 pt-4 text-base font-semibold text-slate-900 sm:px-5 dark:text-slate-100">
