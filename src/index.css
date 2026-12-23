@@ -179,7 +179,6 @@
     vazaria inteira por ela.
   */
   --fio-claro-externo: rgb(15 23 43 / 0.22);
-  --fio-claro-interno: rgb(15 23 43 / 0.12);
 }
 
 @media (min-resolution: 2dppx) {
@@ -323,6 +322,11 @@ body::after {
     direção da luz. São três faixas finas, e é essa sequência clara-escura-clara que o olho
     lê como espessura, e não como adesivo.
 
+  **Só no tema escuro.** No claro a beirada é um anel claro e nada mais: nem fio escuro por
+  fora, nem linha escura por dentro, nem os feixes de 45 graus passando sobre o anel. O dono
+  viu o cartão assim no navegador dele — onde o fio de 0,5px não chegava a sair — e preferiu.
+  O anel continua opaco e continua sendo pintado, então não depende de transparência.
+
   Tudo isto é pintado, não translúcido. Por isso continua valendo para quem desligou os efeitos
   de transparência do sistema, que é o caso da maioria das máquinas Windows: ali o corpo do
   cartão fica opaco, mas a luz continua incidindo sobre ele.
@@ -340,12 +344,8 @@ body::after {
     position: relative;
     isolation: isolate;
     box-shadow:
-      /* borda 1 */
-      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 2px 6px -1px rgb(15 23 43 / 0.22),
       0 18px 40px -14px rgb(15 23 43 / 0.45),
-      /* borda 3: 3px de escuro, dos quais a borda 2 cobre 2,5px */
-      inset 0 0 0 3px var(--fio-claro-interno),
       inset 3px 4px 10px -5px rgb(255 255 255 / 0.95);
   }
 
@@ -435,19 +435,6 @@ body::after {
     padding: 2.5px;
     pointer-events: none;
     background-color: oklch(0.965 0.016 259);
-    background-image: linear-gradient(
-      45deg,
-      transparent 9%,
-      rgb(15 23 43 / 0.5) 20%,
-      transparent 31%,
-      transparent 39%,
-      rgb(15 23 43 / 0.5) 50%,
-      transparent 61%,
-      transparent 69%,
-      rgb(15 23 43 / 0.5) 80%,
-      transparent 91%
-    );
-    background-attachment: fixed;
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -508,12 +495,8 @@ body::after {
   /* Quem flutua está mais perto da luz: vidro mais grosso, aro e reflexo mais fortes. */
   .vidro-luz-forte {
     box-shadow:
-      /* borda 1 */
-      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 4px 10px -2px rgb(15 23 43 / 0.3),
       0 30px 64px -22px rgb(15 23 43 / 0.55),
-      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
-      inset 0 0 0 1.5px var(--fio-claro-interno),
       inset 4px 5px 12px -6px rgb(255 255 255 / 1);
   }
 
@@ -599,11 +582,7 @@ body::after {
   */
   .vidro-luz-miudo {
     box-shadow:
-      /* borda 1 */
-      0 0 0 var(--fio-externo) var(--fio-claro-externo),
-      0 2px 8px -3px rgb(15 23 43 / 0.3),
-      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
-      inset 0 0 0 1.5px var(--fio-claro-interno);
+      0 2px 8px -3px rgb(15 23 43 / 0.3);
   }
 
   .dark .vidro-luz-miudo {
@@ -668,12 +647,8 @@ body::after {
   */
   .vidro-luz-miudo-solto {
     box-shadow:
-      /* borda 1 */
-      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 4px 10px -2px rgb(15 23 43 / 0.3),
-      0 24px 50px -20px rgb(15 23 43 / 0.5),
-      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
-      inset 0 0 0 1.5px var(--fio-claro-interno);
+      0 24px 50px -20px rgb(15 23 43 / 0.5);
   }
 
   .dark .vidro-luz-miudo-solto {
