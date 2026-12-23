@@ -310,8 +310,8 @@ body::after {
     faixa atravessa a tela e cada peça mostra o pedaço que cai sobre ela. Presa ao cartão, ela
     se repetiria igual em todos, como se cada um tivesse a própria lâmpada. Na tela de toque ela
     sai, pelo custo da repintura na rolagem — ver o fim desta camada. **Na borda do tema escuro
-    é o contrário, e de propósito**: ali ela é presa à peça, para os três feixes caberem na
-    borda de cada cartão — ver o comentário da borda 2;
+    ela também é da janela, mas repete**, para três feixes cruzarem cada cartão em vez de um —
+    ver o comentário da borda 2;
   - o **aro**, que acende forte na quina de onde a luz vem e vai apagando ate a quina oposta.
     A queda e de uma vez so: se o aro voltasse a acender na quina de baixo, como ja tentamos, a
     aresta de cima apagaria para a direita enquanto a de baixo acenderia para a direita, e as
@@ -455,20 +455,29 @@ body::after {
     mesma fonte de luz do cartão, mas em faixas próprias: uma antes e outra depois da faixa do
     corpo.
 
-    **A borda é a exceção ao `fixed` desta camada.** O corpo continua preso à janela; a borda
-    não. Enquanto estava, o gradiente tinha o tamanho da janela e um cartão só interceptava uma
-    fatia dele: medindo o brilho ao longo da borda de cima do cartão Saldo, o anel ficava em 185
-    de ponta a ponta com um pico único de 236. Dois feixes tocavam a peça e só um aparecia de
-    verdade. Presa ao cartão, a diagonal é a do próprio cartão e as três faixas caem sempre
-    dentro dele: a mesma medição passou a dar três picos, dois na aresta de cima e um na
-    esquerda. O preço é que todos os cartões acendem igual, como se cada um tivesse a própria
-    lâmpada — e foi o que o dono pediu, ao ver que faltavam dois feixes. De quebra, sai o custo
-    de repintura descrito no fim desta camada, que é justamente o do `fixed`.
+    **A borda repete; o corpo não.** As duas continuam presas à janela — o feixe atravessa a
+    tela e cada peça mostra o pedaço que cai sobre ela, e é isso que faz a luz pertencer à
+    janela e não ao cartão. A diferença é o espaçamento. Com três faixas a 20%, 50% e 80% da
+    diagonal da janela, uma peça interceptava quase nada: medindo o brilho ao longo da borda de
+    cima do cartão Saldo, o anel ficava em 185 de ponta a ponta com um pico único de 236. Pelas
+    quinas, a fatia que caía sobre este cartão ia de 33% a 89% da diagonal — o feixe de 20%
+    ficava inteiro de fora, o de 50% raspava a quina e o de 80% passava de lado.
 
-    As posições: 20%, 50% e 80% da diagonal. O corpo da peça acende só nas duas de fora, com
-    faixas mais largas e muito mais fracas — é a mesma luz atravessando o vidro e batendo na
-    quina, e não duas fontes diferentes. A do meio é só da borda: ali o vidro é atravessado de
-    lado a lado e não há quina para acender no corpo.
+    Por isso a borda usa `repeating-linear-gradient` com período de 124px, que é um terço da
+    projeção de um cartão grande sobre a diagonal (345 + 182, dividido pela raiz de dois, dá
+    373). Três feixes passam a cruzar qualquer cartão desse tamanho, sem que nenhum deles
+    pertença a ele: o Saldo acende em x = 141 e 315 na aresta de cima, e o Resumo, 198px mais
+    abaixo, em x = 162 e 336 — deslocados de 21px, que é o que um feixe de 45 graus anda ao
+    descer 198px, tirado o período de 175px que a repetição tem ao longo de x. As faixas se
+    alinham de um cartão para o outro, como alinhariam se fossem a mesma luz.
+
+    Uma peça miúda, de 40px, continua pegando um feixe ou nenhum. Isso é consequência de a luz
+    ser da janela: numa peça desse tamanho não cabem três faixas sem encolher o espaçamento a
+    ponto de a tela virar listra.
+
+    A faixa tem 46px de largura, que é o que os 7% da diagonal davam antes. O corpo da peça
+    acende em faixas próprias, mais largas e muito mais fracas, e sem repetição — é a mesma luz
+    atravessando o vidro e batendo na quina, e não duas fontes diferentes.
 
     No tema escuro esta borda vale para os três níveis: 1,5px no cartão, 1px no modal e nas
     peças miúdas.
@@ -487,19 +496,15 @@ body::after {
     inset: 0;
     padding: 1.5px;
     background-color: rgb(0 0 0);
-    background-image: linear-gradient(
+    background-image: repeating-linear-gradient(
       45deg,
-      transparent 16.5%,
-      oklch(1 0 0 / 0.95) 20%,
-      transparent 23.5%,
-      transparent 46.5%,
-      oklch(1 0 0 / 0.95) 50%,
-      transparent 53.5%,
-      transparent 76.5%,
-      oklch(1 0 0 / 0.95) 80%,
-      transparent 83.5%
+      transparent 0px,
+      transparent 39px,
+      oklch(1 0 0 / 0.95) 62px,
+      transparent 85px,
+      transparent 124px
     );
-    background-attachment: scroll;
+    background-attachment: fixed;
   }
 
   /* Quem flutua está mais perto da luz: vidro mais grosso, aro e reflexo mais fortes. */
@@ -531,19 +536,15 @@ body::after {
     inset: 0;
     padding: 1px;
     background-color: rgb(0 0 0);
-    background-image: linear-gradient(
+    background-image: repeating-linear-gradient(
       45deg,
-      transparent 16.5%,
-      oklch(1 0 0 / 0.95) 20%,
-      transparent 23.5%,
-      transparent 46.5%,
-      oklch(1 0 0 / 0.95) 50%,
-      transparent 53.5%,
-      transparent 76.5%,
-      oklch(1 0 0 / 0.95) 80%,
-      transparent 83.5%
+      transparent 0px,
+      transparent 39px,
+      oklch(1 0 0 / 0.95) 62px,
+      transparent 85px,
+      transparent 124px
     );
-    background-attachment: scroll;
+    background-attachment: fixed;
   }
 
   /*
@@ -634,19 +635,15 @@ body::after {
     inset: 0;
     padding: 1px;
     background-color: rgb(0 0 0);
-    background-image: linear-gradient(
+    background-image: repeating-linear-gradient(
       45deg,
-      transparent 16.5%,
-      oklch(1 0 0 / 0.95) 20%,
-      transparent 23.5%,
-      transparent 46.5%,
-      oklch(1 0 0 / 0.95) 50%,
-      transparent 53.5%,
-      transparent 76.5%,
-      oklch(1 0 0 / 0.95) 80%,
-      transparent 83.5%
+      transparent 0px,
+      transparent 39px,
+      oklch(1 0 0 / 0.95) 62px,
+      transparent 85px,
+      transparent 124px
     );
-    background-attachment: scroll;
+    background-attachment: fixed;
   }
 
 
