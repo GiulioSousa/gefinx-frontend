@@ -118,5 +118,5 @@ export const LINHA_TOCAVEL = [
   'hover:bg-slate-900/5 dark:hover:bg-white/5',
   'aria-expanded:bg-slate-900/5 dark:aria-expanded:bg-white/10',
   'data-aberta:bg-slate-900/5 dark:data-aberta:bg-white/10',
-  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-500',
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco',
 ].join(' ')

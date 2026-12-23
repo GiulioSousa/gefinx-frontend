@@ -74,7 +74,7 @@ export function Login() {
               value={usuario}
               onChange={(evento) => setUsuario(evento.target.value)}
               required
-              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             />
             <ErroDeCampo mensagem={errosPorCampo.usuario} />
           </div>
@@ -90,7 +90,7 @@ export function Login() {
               value={senha}
               onChange={(evento) => setSenha(evento.target.value)}
               required
-              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             />
             <ErroDeCampo mensagem={errosPorCampo.senha} />
           </div>
@@ -100,7 +100,7 @@ export function Login() {
           <button
             type="submit"
             disabled={enviando}
-            className="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="w-full rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
           >
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>

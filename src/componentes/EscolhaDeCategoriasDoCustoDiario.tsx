@@ -71,7 +71,7 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
                   checked={entram.has(categoria.id)}
                   onChange={() => alternar(categoria.id)}
                   data-foco-inicial={indice === 0 ? true : undefined}
-                  className="h-4 w-4 accent-emerald-600"
+                  className="h-4 w-4 accent-marca-fundo"
                 />
                 {categoria.nome}
               </label>
@@ -86,7 +86,7 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>

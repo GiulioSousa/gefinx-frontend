@@ -13,7 +13,7 @@ import { BARRA, BARRA_DE_ABAS, BOLHA } from './vidro'
 
 const linkClasse = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-emerald-600 text-white' : 'text-neutro hover:bg-realce'
+    isActive ? 'bg-marca-fundo text-white' : 'text-neutro hover:bg-realce'
   }`
 
 // Ícone com o nome da aba embaixo: o desenho de uma etiqueta não diz "Categorias" a quem

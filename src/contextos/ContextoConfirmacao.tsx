@@ -77,7 +77,7 @@ export function ProvedorConfirmacao({ children }: { children: ReactNode }) {
               {aberto.opcoes.map((opcao) => (
                 <label
                   key={opcao.valor}
-                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-emerald-600 dark:has-checked:border-emerald-400"
+                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-marca-plena"
                 >
                   <input
                     type="radio"
@@ -101,7 +101,7 @@ export function ProvedorConfirmacao({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => responder(aberto.opcoes.length > 0 ? escolhida : 'sim')}
               className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
-                aberto.pedido.perigosa ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'
+                aberto.pedido.perigosa ? 'bg-red-600 hover:bg-red-700' : 'bg-marca-fundo hover:bg-marca-fundo-forte'
               }`}
             >
               {aberto.pedido.confirmar}

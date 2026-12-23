@@ -6,7 +6,7 @@ import { CampoDeValor } from './CampoDeValor'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none'
 
 interface FormularioPagamentoProps {
   despesa: Pick<DespesaPlanejada, 'descricao' | 'valor' | 'parcela' | 'totalDeParcelas'>
@@ -160,7 +160,7 @@ export function FormularioPagamento({
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Registrando...' : 'Registrar pagamento'}
         </button>

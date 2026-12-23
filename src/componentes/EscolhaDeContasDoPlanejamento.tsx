@@ -65,7 +65,7 @@ export function EscolhaDeContasDoPlanejamento({ contas, aoSalvar, aoCancelar }: 
                 checked={entram.has(conta.id)}
                 onChange={() => alternar(conta.id)}
                 data-foco-inicial={indice === 0 ? true : undefined}
-                className="h-4 w-4 accent-emerald-600"
+                className="h-4 w-4 accent-marca-fundo"
               />
               {conta.nome}
             </label>
@@ -79,7 +79,7 @@ export function EscolhaDeContasDoPlanejamento({ contas, aoSalvar, aoCancelar }: 
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>

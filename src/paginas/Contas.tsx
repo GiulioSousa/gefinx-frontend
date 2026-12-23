@@ -97,7 +97,7 @@ export function Contas() {
         {!mostrarFormulario && (
           <button
             onClick={abrirNovoFormulario}
-            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte"
           >
             Nova conta
           </button>
@@ -144,7 +144,7 @@ export function Contas() {
                       type="button"
                       aria-haspopup="true"
                       aria-expanded={menu?.conta.id === conta.id}
-                      className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+                      className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
                     >
                       {conta.nome}
                     </button>

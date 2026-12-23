@@ -57,6 +57,16 @@
     token e fica na classe, que e onde ele ja estava.
   */
   --color-vidro: var(--tom-vidro);
+
+  /*
+    O fundo da marca. Estas tres nunca tiveram irma `dark:` — eram o mesmo verde nos dois temas —,
+    entao nao formavam par e a Etapa 58 nao as alcancou. Com a marca em teal (Etapa 59) todo botao
+    primario ficou verde contra um tema azul, e ai a falta apareceu. No escuro os valores sao os
+    mesmos de sempre, entao la nada muda.
+  */
+  --color-marca-fundo: var(--tom-marca-fundo);
+  --color-marca-fundo-forte: var(--tom-marca-fundo-forte);
+  --color-foco: var(--tom-foco);
 }
 
 
@@ -83,6 +93,16 @@
   --tom-linha-no-vidro: color-mix(in oklab, oklch(0.18 0.055 259) 15%, transparent);
   --tom-trilho: color-mix(in oklab, oklch(0.18 0.055 259) 15%, transparent);
   --tom-vidro: oklch(0.838 0.038 259);
+
+  /*
+    O preenchimento tem texto branco por cima, entao a escolha e dele: a 0,52 o branco mede 5,09,
+    contra os 3,66 do `emerald-600` que estava aqui — que reprovava em AA e ninguem tinha medido.
+    O foco a 0,49 mede 3,25 contra o cartao, acima dos 3:1 que a norma pede para indicador que nao
+    e texto; o `emerald-500` media 1,40.
+  */
+  --tom-marca-fundo: oklch(0.52 0.12 218);
+  --tom-marca-fundo-forte: oklch(0.455 0.115 220);
+  --tom-foco: oklch(0.49 0.12 219);
 
   /*
     A espessura do fio branco que contorna o vidro por fora.
@@ -151,6 +171,11 @@
 
   /* Aqui o material continua sendo branco com alfa baixo, como sempre foi. */
   --tom-vidro: #fff;
+
+  /* O verde de sempre: no escuro estes tres nao mudam. */
+  --tom-marca-fundo: var(--color-emerald-600);
+  --tom-marca-fundo-forte: var(--color-emerald-700);
+  --tom-foco: var(--color-emerald-500);
 }
 
 /*

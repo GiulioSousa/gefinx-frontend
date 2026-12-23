@@ -82,7 +82,7 @@ export function SeletorDePeriodo({ periodo, aoMudar, descricaoForaDosAtalhos = '
             return (
               <label
                 key={opcao.rotulo}
-                className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
+                className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-foco ${
                   marcada
                     ? `${BOLHA} font-semibold text-marca`
                     : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'

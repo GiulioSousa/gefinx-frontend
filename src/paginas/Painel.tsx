@@ -29,7 +29,7 @@ const CATEGORIAS_NO_PAINEL = 5
   As cores das barras são as mesmas do relatório, e por isso não são escolhidas de novo aqui:
   emerald-600 com red-600 no claro, red-500 no escuro. Ver o comentário em Relatorios.tsx.
 */
-const COR_RECEITA = 'bg-emerald-600'
+const COR_RECEITA = 'bg-marca-fundo'
 const COR_DESPESA = 'bg-red-600 dark:bg-red-500'
 
 function formatarMoeda(valor: number): string {
@@ -375,7 +375,7 @@ function ResumoDoRelatorio({ meses }: { meses: MesDoRelatorio[] | null }) {
         </h2>
         <Link
           to="/relatorios"
-          className="rounded-md text-sm font-medium text-marca hover:underline focus-visible:outline-2 focus-visible:outline-emerald-500"
+          className="rounded-md text-sm font-medium text-marca hover:underline focus-visible:outline-2 focus-visible:outline-foco"
         >
           Ver o relatório
         </Link>

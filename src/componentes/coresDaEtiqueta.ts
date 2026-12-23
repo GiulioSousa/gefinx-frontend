@@ -39,4 +39,4 @@ export const CLASSE_DA_COR =Object.fromEntries(CORES_DA_ETIQUETA.map(({ cor, cla
  * escondida dentro: as duas listas aceitam várias.
  */
 export const CHIP =
-  'flex cursor-pointer items-center gap-1.5 rounded-md border border-contorno px-2 py-1 text-sm text-rotulo has-checked:border-emerald-600 has-checked:ring-1 has-checked:ring-emerald-600 has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 dark:has-checked:border-emerald-400 dark:has-checked:ring-emerald-400'
+  'flex cursor-pointer items-center gap-1.5 rounded-md border border-contorno px-2 py-1 text-sm text-rotulo has-checked:border-marca-plena has-checked:ring-1 has-checked:ring-marca-plena has-focus-visible:outline-2 has-focus-visible:outline-foco'

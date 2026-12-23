@@ -50,7 +50,7 @@ export function FormularioConta({ contaInicial, aoSalvar, aoCancelar }: Formular
             onChange={(evento) => setNome(evento.target.value)}
             required
             maxLength={80}
-            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             placeholder="Ex: Nubank"
           />
           <ErroDeCampo mensagem={errosPorCampo.nome} />
@@ -71,7 +71,7 @@ export function FormularioConta({ contaInicial, aoSalvar, aoCancelar }: Formular
               min="0"
               value={saldoInicial}
               onChange={(evento) => setSaldoInicial(evento.target.value)}
-              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
               placeholder="0,00"
             />
             <ErroDeCampo mensagem={errosPorCampo.saldoInicial} />
@@ -91,7 +91,7 @@ export function FormularioConta({ contaInicial, aoSalvar, aoCancelar }: Formular
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>

@@ -79,7 +79,7 @@ export function ProjecaoDoMes() {
       </div>
 
       <details className="text-sm">
-        <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-emerald-500">
+        <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-foco">
           Ver a conta
         </summary>
         <dl className="mt-3 space-y-1">

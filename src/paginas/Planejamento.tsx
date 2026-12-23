@@ -91,7 +91,7 @@ function Barra({ valor, rotulo }: { valor: number; rotulo: string }) {
       aria-valuenow={Math.round(valor)}
       className="h-2 overflow-hidden rounded-full bg-trilho"
     >
-      <div className="h-full rounded-full bg-emerald-600 transition-[width]" style={{ width: `${valor}%` }} />
+      <div className="h-full rounded-full bg-marca-fundo transition-[width]" style={{ width: `${valor}%` }} />
     </div>
   )
 }

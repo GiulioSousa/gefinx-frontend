@@ -11,10 +11,10 @@ import { GerenciarEtiquetas } from './GerenciarEtiquetas'
 import { Modal } from './Modal'
 
 const CAMPO =
-  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none'
 
 const CAMPO_DE_NUMERO =
-  'w-20 rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-20 rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none'
 
 /** Vazio é nulo: as parcelas são opcionais. */
 function numeroOuNulo(texto: string): number | null {
@@ -298,7 +298,7 @@ export function FormularioDespesaPlanejada({
               ].map((opcao) => (
                 <label
                   key={String(opcao.valor)}
-                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-emerald-600 dark:has-checked:border-emerald-400"
+                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-marca-plena"
                 >
                   <input
                     type="radio"
@@ -344,7 +344,7 @@ export function FormularioDespesaPlanejada({
         <button
           type="submit"
           disabled={salvando}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>

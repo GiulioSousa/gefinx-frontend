@@ -38,7 +38,7 @@ const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFr
   abaixo traz todos os números.
 */
 const COR: Record<Tipo, string> = {
-  RECEITA: 'bg-emerald-600',
+  RECEITA: 'bg-marca-fundo',
   DESPESA: 'bg-red-600 dark:bg-red-500',
 }
 const ROTULO: Record<Tipo, string> = { RECEITA: 'Receitas', DESPESA: 'Despesas' }
@@ -196,7 +196,7 @@ function SeletorDeQuantidade({ quantidade, aoMudar }: { quantidade: Quantidade; 
           return (
             <label
               key={opcao}
-              className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
+              className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-foco ${
                 marcada
                   ? `${BOLHA} font-semibold text-marca`
                   : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'
@@ -306,7 +306,7 @@ function MesDeDestaque({ rotulo, mes, aoSelecionar }: { rotulo: string; mes: Mes
     <button
       type="button"
       onClick={() => aoSelecionar(mes.mes)}
-      className={`rounded-full px-3 py-1 text-left transition-colors hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:hover:bg-white/10 ${VIDRO}`}
+      className={`rounded-full px-3 py-1 text-left transition-colors hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-foco dark:hover:bg-white/10 ${VIDRO}`}
     >
       <span className="text-auxiliar">{rotulo}: </span>
       <span className="font-medium text-titulo">{mesDaTabela(mes.mes)}</span>{' '}
@@ -392,7 +392,7 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
                   onBlur={() => setDestacado(null)}
                   aria-pressed={marcado}
                   aria-label={`${mesPorExtenso(mes.mes)}: receitas ${formatarMoeda(mes.receitas)}, despesas ${formatarMoeda(mes.despesas)}`}
-                  className={`flex min-w-0 flex-1 flex-col items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-emerald-500 ${
+                  className={`flex min-w-0 flex-1 flex-col items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-foco ${
                     marcado ? 'bg-slate-900/5 dark:bg-white/10' : 'hover:bg-slate-900/[0.03] dark:hover:bg-white/5'
                   }`}
                 >
@@ -644,7 +644,7 @@ function TotaisPorCategoria({
               return (
                 <label
                   key={opcao}
-                  className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
+                  className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-foco ${
                     marcada
                       ? `${BOLHA} font-semibold text-marca`
                       : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'

@@ -277,7 +277,7 @@ export function Transacoes() {
             {temFiltro && (
               <span
                 aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[11px] leading-none font-semibold text-white"
+                className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-marca-fundo-forte px-1 text-[11px] leading-none font-semibold text-white"
               >
                 {quantidadeDeFiltros}
               </span>
@@ -377,7 +377,7 @@ export function Transacoes() {
                       type="button"
                       aria-haspopup="true"
                       aria-expanded={menu?.transacao.id === transacao.id}
-                      className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+                      className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
                     >
                       {transacao.descricao}
                     </button>

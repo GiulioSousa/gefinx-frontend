@@ -16,7 +16,7 @@ export function BotaoFlutuante({ rotulo, onClick }: { rotulo: string; onClick: (
       <button
         type="button"
         onClick={onClick}
-        className="fixed right-4 bottom-24 z-10 flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:right-6 sm:bottom-6 sm:h-12 sm:w-auto sm:px-5"
+        className="fixed right-4 bottom-24 z-10 flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-marca-fundo text-white shadow-lg hover:bg-marca-fundo-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco sm:right-6 sm:bottom-6 sm:h-12 sm:w-auto sm:px-5"
       >
         <svg
           className="h-6 w-6 sm:h-5 sm:w-5"

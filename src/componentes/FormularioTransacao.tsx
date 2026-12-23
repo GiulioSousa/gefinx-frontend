@@ -197,7 +197,7 @@ export function FormularioTransacao({
             onChange={(evento) => setDescricao(evento.target.value)}
             required
             data-foco-inicial
-            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             placeholder={ehTransferencia ? 'Ex: Reserva do mes' : 'Ex: Supermercado'}
           />
           <ErroDeCampo mensagem={errosPorCampo.descricao} />
@@ -209,7 +209,7 @@ export function FormularioTransacao({
             centavos={centavos}
             aoMudar={setCentavos}
             required
-            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
           />
           <ErroDeCampo mensagem={errosPorCampo.valor} />
         </div>
@@ -221,7 +221,7 @@ export function FormularioTransacao({
               value={categoriaId}
               onChange={(evento) => setCategoriaId(Number(evento.target.value))}
               required
-              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             >
               <option value="" disabled>
                 Selecione...
@@ -244,7 +244,7 @@ export function FormularioTransacao({
             value={contaId}
             onChange={(evento) => setContaId(Number(evento.target.value))}
             required
-            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
           >
             <option value="" disabled>
               Selecione...
@@ -265,7 +265,7 @@ export function FormularioTransacao({
               value={contaDestinoId}
               onChange={(evento) => setContaDestinoId(Number(evento.target.value))}
               required
-              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
             >
               <option value="" disabled>
                 Selecione...
@@ -287,7 +287,7 @@ export function FormularioTransacao({
             value={dataTransacao}
             onChange={(evento) => setDataTransacao(evento.target.value)}
             required
-            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none"
           />
           <ErroDeCampo mensagem={errosPorCampo.dataTransacao} />
         </div>
@@ -312,7 +312,7 @@ export function FormularioTransacao({
         <button
           type="submit"
           disabled={salvando || contasInsuficientes}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : 'Salvar'}
         </button>

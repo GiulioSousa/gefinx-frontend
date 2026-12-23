@@ -6,7 +6,7 @@ import { CLASSE_DA_COR, CORES_DA_ETIQUETA } from './coresDaEtiqueta'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none'
 
 /**
  * A etiqueta no cartão. Cantos retos e a bolinha cheia a separam dos selos de situação, que são
@@ -45,7 +45,7 @@ function EscolhaDeCor({ cor, aoMudar }: { cor: CorDaEtiqueta; aoMudar: (cor: Cor
           <label
             key={opcao.cor}
             title={opcao.rotulo}
-            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full has-checked:ring-2 has-checked:ring-current has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${opcao.classe}`}
+            className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full has-checked:ring-2 has-checked:ring-current has-focus-visible:outline-2 has-focus-visible:outline-foco ${opcao.classe}`}
           >
             <input
               type="radio"
@@ -147,7 +147,7 @@ export function EditorDeEtiqueta({ inicial, rotuloDoBotao, aoSalvar, aoCancelar 
           type="button"
           onClick={salvar}
           disabled={salvando || aparado === ''}
-          className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-md bg-marca-fundo px-3 py-1.5 text-sm font-medium text-white hover:bg-marca-fundo-forte disabled:opacity-60"
         >
           {salvando ? 'Salvando...' : rotuloDoBotao}
         </button>

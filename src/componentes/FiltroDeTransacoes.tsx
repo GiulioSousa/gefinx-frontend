@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Categoria, Conta, FiltroTransacoes } from '../tipos'
 
-const ENTRADA = 'mt-1 w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+const ENTRADA = 'mt-1 w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-foco focus:outline-none'
 
 interface FiltroDeTransacoesProps {
   filtro: FiltroTransacoes
@@ -104,7 +104,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
       <div className="mt-4 flex items-center gap-2">
         <button
           type="submit"
-          className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+          className="rounded-md bg-marca-fundo px-4 py-2 text-sm font-medium text-white hover:bg-marca-fundo-forte"
         >
           Aplicar
         </button>

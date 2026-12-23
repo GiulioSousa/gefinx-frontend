@@ -81,7 +81,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
 
           {temEtiquetas && (
             <details className="text-sm">
-              <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-emerald-500">
+              <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-foco">
                 Ver por etiqueta
               </summary>
               <ul className="mt-3 space-y-3">
@@ -112,7 +112,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
   )
 }
 
-const COR_NO_PRAZO = 'bg-emerald-600'
+const COR_NO_PRAZO = 'bg-marca-fundo'
 const COR_COM_ATRASO = 'bg-amber-500'
 const COR_VENCIDA = 'bg-red-600 dark:bg-red-500'
 
