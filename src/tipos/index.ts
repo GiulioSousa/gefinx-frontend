@@ -209,6 +209,57 @@ export interface DizimoDoMes {
   pagamentos: FracaoDoDizimo[]
 }
 
+/**
+ * Um mês do histórico do dízimo. `levado` é o que um mês fechado deixou de pagar e passou ao
+ * seguinte; `restante` só existe no mês de hoje. `oferta` é o que se pagou além do que se devia.
+ */
+export interface DizimoDoHistorico {
+  mes: string
+  base: number
+  devido: number
+  anterior: number
+  pago: number
+  restante: number
+  levado: number
+  oferta: number
+}
+
+/**
+ * Com quanto o mês deve terminar. `semNovasReceitas` é `saldoAtual + agendado − planejadas −
+ * dizimo − gastoDoDiaADia`; `comAMeta` soma a ela o `ganho` e tira o `dizimoDoGanho`. O ganho é o
+ * `pendente` uma vez, mais `metaPorDia` em cada um dos `diasDeTrabalho` que faltam.
+ */
+export interface ProjecaoDoMes {
+  fim: string
+  saldoAtual: number
+  agendado: number
+  planejadas: number
+  dizimo: number
+  gastoDoDiaADia: number
+  diasDeGasto: number
+  semNovasReceitas: number
+  diasDeTrabalho: number
+  metaPorDia: number
+  pendente: number
+  ganho: number
+  dizimoDoGanho: number
+  comAMeta: number
+}
+
+/** `vencidas` são as que passaram do prazo e ainda não foram pagas; `diasDeAtraso` é a soma, não a média. */
+export interface ContagemDePontualidade {
+  noPrazo: number
+  comAtraso: number
+  vencidas: number
+  diasDeAtraso: number
+}
+
+/** `etiquetaId` nulo é o grupo das sem etiqueta. Uma despesa com duas etiquetas conta nas duas. */
+export interface Pontualidade {
+  total: ContagemDePontualidade
+  etiquetas: { etiquetaId: number | null; contagem: ContagemDePontualidade }[]
+}
+
 /** A configuração: `inicio` ("2026-12") nulo quando não está ativo, e as categorias que descontam. */
 export interface ConfiguracaoDoDizimo {
   inicio: string | null

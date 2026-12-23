@@ -1,5 +1,5 @@
 import { clienteApi } from './clienteApi'
-import type { CalendarioDoAno, CategoriaDoPlanejamento, ConfiguracaoDoDizimo, ContaDoPlanejamento, CorDaEtiqueta, DesfechoDaProxima, DespesaPaga, DespesaPlanejada, Etiqueta, Pagina, PeriodoSemTrabalho, Planejamento, Recorrencia } from '../tipos'
+import type { CalendarioDoAno, CategoriaDoPlanejamento, ConfiguracaoDoDizimo, ContaDoPlanejamento, CorDaEtiqueta, DesfechoDaProxima, DespesaPaga, DespesaPlanejada, DizimoDoHistorico, Etiqueta, Pagina, PeriodoSemTrabalho, Planejamento, Pontualidade, ProjecaoDoMes, Recorrencia } from '../tipos'
 
 export interface DadosDespesaPlanejada {
   descricao: string
@@ -16,6 +16,24 @@ export interface DadosDespesaPlanejada {
 
 export async function buscarPlanejamento(): Promise<Planejamento> {
   const { data } = await clienteApi.get<Planejamento>('/planejamento')
+  return data
+}
+
+/** Com quanto o mês de hoje deve terminar, a partir do plano. */
+export async function buscarProjecao(): Promise<ProjecaoDoMes> {
+  const { data } = await clienteApi.get<ProjecaoDoMes>('/planejamento/projecao')
+  return data
+}
+
+/** As planejadas com prazo nos últimos `meses` meses, contando o de hoje; até 24. */
+export async function buscarPontualidade(meses: number): Promise<Pontualidade> {
+  const { data } = await clienteApi.get<Pontualidade>('/despesas-planejadas/pontualidade', { params: { meses } })
+  return data
+}
+
+/** Do início do dízimo até o mês de hoje, em ordem. Vazio quando ele não está ativo. */
+export async function buscarHistoricoDoDizimo(): Promise<DizimoDoHistorico[]> {
+  const { data } = await clienteApi.get<DizimoDoHistorico[]>('/planejamento/dizimo/historico')
   return data
 }
 

@@ -1,15 +1,31 @@
 import { useEffect, useId, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { MesDoRelatorio, TotalDaCategoria } from '../tipos'
 import { buscarRelatorioMensal, buscarTotaisPorCategoria } from '../api/relatoriosApi'
 import { extrairMensagemErro } from '../api/erros'
-import { BOLHA, VIDRO } from '../componentes/vidro'
+import {
+  comMaiuscula,
+  formatarComSinal,
+  formatarMoeda,
+  mesCurto,
+  mesDaTabela,
+  mesPorExtenso,
+  NEGATIVO,
+  NEUTRO,
+  porcentagem,
+  POSITIVO,
+} from '../componentes/formatosDoRelatorio'
+import { HistoricoDoDizimo } from '../componentes/HistoricoDoDizimo'
+import { PontualidadeDasPlanejadas } from '../componentes/PontualidadeDasPlanejadas'
+import { ProjecaoDoMes } from '../componentes/ProjecaoDoMes'
+import { BOLHA, LINHA_TOCAVEL, VIDRO } from '../componentes/vidro'
+import type { RecorteDeTransacoes } from './Transacoes'
 
 type Tipo = 'RECEITA' | 'DESPESA'
 
 const QUANTIDADES = [6, 12] as const
 type Quantidade = (typeof QUANTIDADES)[number]
 
-const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 /** Os rótulos do eixo: "5 mil" cabe numa coluna estreita, "R$ 5.000,00" não. */
 const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -26,33 +42,6 @@ const COR: Record<Tipo, string> = {
   DESPESA: 'bg-red-600 dark:bg-red-500',
 }
 const ROTULO: Record<Tipo, string> = { RECEITA: 'Receitas', DESPESA: 'Despesas' }
-
-function formatarMoeda(valor: number): string {
-  return moeda.format(valor)
-}
-
-function dataDoMes(mes: string): Date {
-  const [ano, numero] = mes.split('-').map(Number)
-  return new Date(ano, numero - 1, 1)
-}
-
-function mesCurto(mes: string): string {
-  return dataDoMes(mes).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
-}
-
-function mesPorExtenso(mes: string): string {
-  return dataDoMes(mes).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-}
-
-/** "out 2026": a coluna do mês na tabela, estreita para sobrar lugar aos valores no celular. */
-function mesDaTabela(mes: string): string {
-  return `${mesCurto(mes)} ${dataDoMes(mes).getFullYear()}`
-}
-
-/** Só a primeira letra: o `capitalize` do CSS faria "Outubro De 2026". */
-function comMaiuscula(texto: string): string {
-  return texto.charAt(0).toUpperCase() + texto.slice(1)
-}
 
 /** `2026-10`, do calendário de quem está olhando — o mesmo critério do seletor do Painel. */
 function chaveDoMes(data: Date): string {
@@ -82,20 +71,6 @@ function desdeOPrimeiroLancamento(meses: MesDoRelatorio[]): MesDoRelatorio[] {
   return primeiro > 0 ? meses.slice(primeiro) : meses
 }
 
-/** "+R$ 250,00": o sinal à vista, porque o resultado tanto sobra quanto falta. */
-function formatarComSinal(valor: number): string {
-  return valor > 0 ? `+${formatarMoeda(valor)}` : formatarMoeda(valor)
-}
-
-function porcentagem(valor: number): string {
-  return `${Math.abs(Math.round(valor)).toLocaleString('pt-BR')}%`
-}
-
-const POSITIVO = 'text-emerald-700 dark:text-emerald-400'
-const NEGATIVO = 'text-red-600 dark:text-red-400'
-const NEUTRO = 'text-slate-500 dark:text-slate-400'
-
-
 /** O topo do eixo: o maior valor arredondado para cima em 1, 2 ou 5 vezes uma potência de 10. */
 function topoDoEixo(maior: number): number {
   if (maior <= 0) {
@@ -106,13 +81,34 @@ function topoDoEixo(maior: number): number {
   return passo * potencia
 }
 
+/**
+ * O mês, o tipo e a quantidade de meses moram no endereço, e não só na tela: tocar numa categoria
+ * leva a Transações, e o voltar do navegador devolve o relatório como estava. Trocam o endereço no
+ * lugar (`replace`), para que voltar saia da tela em vez de desfazer cada toque.
+ */
 export function Relatorios() {
-  const [quantidade, setQuantidade] = useState<Quantidade>(12)
+  const [parametros, setParametros] = useSearchParams()
+  const quantidade: Quantidade = parametros.get('meses') === '6' ? 6 : 12
+  const tipo: Tipo = parametros.get('tipo') === 'DESPESA' ? 'DESPESA' : 'RECEITA'
   const [meses, setMeses] = useState<MesDoRelatorio[] | null>(null)
   const [mesAntesDoPeriodo, setMesAntesDoPeriodo] = useState<MesDoRelatorio | null>(null)
-  const [selecionado, setSelecionado] = useState<string | null>(null)
   const [atualizando, setAtualizando] = useState(false)
   const [erro, setErro] = useState('')
+
+  // O mês escolhido vale enquanto está no intervalo; senão, o de hoje, que é o último.
+  const mesPedido = parametros.get('mes')
+  const selecionado = meses?.find((item) => item.mes === mesPedido)?.mes ?? meses?.[meses.length - 1]?.mes ?? null
+
+  function mudarParametro(nome: 'mes' | 'tipo' | 'meses', valor: string) {
+    setParametros(
+      (atuais) => {
+        atuais.set(nome, valor)
+        return atuais
+      },
+      { replace: true },
+    )
+  }
+  const setSelecionado = (mes: string) => mudarParametro('mes', mes)
 
   useEffect(() => {
     let cancelado = false
@@ -126,8 +122,6 @@ export function Relatorios() {
           setMeses(visiveis)
           setMesAntesDoPeriodo(resultado.find((item) => item.mes === base) ?? null)
           setErro('')
-          // O mês escolhido continua escolhido se ainda está no intervalo; senão, o atual.
-          setSelecionado((atual) => (atual && visiveis.some((item) => item.mes === atual) ? atual : fim))
         }
       } catch (excecao) {
         if (!cancelado) {
@@ -149,7 +143,7 @@ export function Relatorios() {
   function escolherQuantidade(nova: Quantidade) {
     if (nova !== quantidade) {
       setAtualizando(true)
-      setQuantidade(nova)
+      mudarParametro('meses', String(nova))
     }
   }
 
@@ -167,6 +161,7 @@ export function Relatorios() {
       {meses && (
         <div aria-busy={atualizando} className={`space-y-6 transition-opacity ${atualizando ? 'opacity-60' : ''}`}>
           <ResumoDoPeriodo meses={meses} aoSelecionar={setSelecionado} />
+          <ProjecaoDoMes />
           <GraficoMensal meses={meses} selecionado={selecionado} aoSelecionar={setSelecionado} />
           <TabelaMensal
             meses={meses}
@@ -175,8 +170,15 @@ export function Relatorios() {
             aoSelecionar={setSelecionado}
           />
           {selecionado && (
-            <TotaisPorCategoria mes={selecionado} emAndamento={selecionado === meses[meses.length - 1]?.mes} />
+            <TotaisPorCategoria
+              mes={selecionado}
+              emAndamento={selecionado === meses[meses.length - 1]?.mes}
+              tipo={tipo}
+              aoMudarTipo={(novo) => mudarParametro('tipo', novo)}
+            />
           )}
+          <HistoricoDoDizimo desde={meses[0].mes} />
+          <PontualidadeDasPlanejadas meses={quantidade} />
         </div>
       )}
     </div>
@@ -584,9 +586,21 @@ function VariacaoDasDespesas({ atual, anterior }: { atual: number; anterior: num
  * Parte do todo de um mês: cada categoria com o seu total e a fatia do mês. Uma cor só — a do
  * tipo —, porque o que distingue as linhas é o nome escrito ao lado, e não um matiz por
  * categoria, que passaria das oito cores que se consegue separar.
+ *
+ * Tocar numa categoria abre Transações já filtrada por ela e pelo mês: é a resposta para "de onde
+ * saiu esse valor?", e a soma de lá é o total daqui.
  */
-function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: boolean }) {
-  const [tipo, setTipo] = useState<Tipo>('RECEITA')
+function TotaisPorCategoria({
+  mes,
+  emAndamento,
+  tipo,
+  aoMudarTipo,
+}: {
+  mes: string
+  emAndamento: boolean
+  tipo: Tipo
+  aoMudarTipo: (tipo: Tipo) => void
+}) {
   const [totais, setTotais] = useState<TotalDaCategoria[] | null>(null)
   const [erro, setErro] = useState('')
   const grupo = useId()
@@ -636,7 +650,7 @@ function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: bo
                       : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
                   }`}
                 >
-                  <input type="radio" name={grupo} checked={marcada} onChange={() => setTipo(opcao)} className="sr-only" />
+                  <input type="radio" name={grupo} checked={marcada} onChange={() => aoMudarTipo(opcao)} className="sr-only" />
                   {ROTULO[opcao]}
                 </label>
               )
@@ -660,22 +674,33 @@ function TotaisPorCategoria({ mes, emAndamento }: { mes: string; emAndamento: bo
       )}
 
       {totais && totais.length > 0 && (
-        <ul className="space-y-3">
+        <ul className="-mx-2 space-y-1">
           {totais.map((item) => {
             const fatia = soma > 0 ? (item.total / soma) * 100 : 0
+            const recorte: RecorteDeTransacoes = { mes, tipo, categoriaId: item.categoriaId }
             return (
-              <li key={item.categoriaId} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate text-slate-700 dark:text-slate-300">{item.nome}</span>
-                  <span className="shrink-0 tabular-nums">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.total)}</span>
-                    <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">{Math.round(fatia)}%</span>
-                  </span>
-                </div>
-                <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
-                  <div className={`h-full rounded-full ${COR[tipo]}`} style={{ width: `${fatia}%` }} />
-                </div>
-                <ComparacaoComAMedia item={item} tipo={tipo} />
+              <li key={item.categoriaId}>
+                <Link
+                  to="/transacoes"
+                  state={recorte}
+                  title={`Ver as transações de ${item.nome} em ${mesPorExtenso(mes)}`}
+                  className={`block space-y-1 rounded-md px-2 py-1.5 ${LINHA_TOCAVEL}`}
+                >
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate text-slate-700 dark:text-slate-300">
+                      {item.nome}
+                      <span aria-hidden="true" className="ml-1 text-slate-400 dark:text-slate-500">›</span>
+                    </span>
+                    <span className="shrink-0 tabular-nums">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.total)}</span>
+                      <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">{Math.round(fatia)}%</span>
+                    </span>
+                  </div>
+                  <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
+                    <div className={`h-full rounded-full ${COR[tipo]}`} style={{ width: `${fatia}%` }} />
+                  </div>
+                  <ComparacaoComAMedia item={item} tipo={tipo} />
+                </Link>
               </li>
             )
           })}

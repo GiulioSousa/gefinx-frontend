@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useConfirmacao } from '../contextos/ContextoConfirmacao'
 import type { Categoria, Conta, FiltroTransacoes, Transacao } from '../tipos'
 import { listarCategorias } from '../api/categoriasApi'
@@ -24,7 +24,20 @@ function formatarData(data: string): string {
   return new Date(`${data}T00:00:00`).toLocaleDateString('pt-BR')
 }
 
+/** O recorte com que outra tela abre esta, no `state` da navegação. `mes` é `2026-10`. */
+export interface RecorteDeTransacoes {
+  mes: string
+  tipo: 'RECEITA' | 'DESPESA'
+  categoriaId: number
+}
+
+function periodoDoMes(mes: string): Periodo {
+  const [ano, numero] = mes.split('-').map(Number)
+  return { tipo: 'mes', ano, mes: numero - 1 }
+}
+
 export function Transacoes() {
+  const recorte = useLocation().state as RecorteDeTransacoes | null
   const [transacoes, setTransacoes] = useState<Transacao[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [contas, setContas] = useState<Conta[]>([])
@@ -40,9 +53,14 @@ export function Transacoes() {
   // A lista abre no mês corrente, como o painel. O período mora no mesmo filtro que os outros
   // recortes — o modal mostra as datas dele em "De" e "Até", e "Limpar filtros" o apaga junto.
   // `periodo` só lembra qual atalho produziu essas datas; fica nulo quando elas foram
-  // escolhidas à mão, ou apagadas.
-  const [periodo, setPeriodo] = useState<Periodo | null>(mesAtual)
-  const [filtro, setFiltro] = useState<FiltroTransacoes>(() => intervaloDoPeriodo(mesAtual()))
+  // escolhidas à mão, ou apagadas. Quem vem de uma categoria do relatório traz o mês, o tipo e
+  // ela já escolhidos, e daí em diante são filtros como os outros.
+  const [periodo, setPeriodo] = useState<Periodo | null>(() => (recorte ? periodoDoMes(recorte.mes) : mesAtual()))
+  const [filtro, setFiltro] = useState<FiltroTransacoes>(() =>
+    recorte
+      ? { ...intervaloDoPeriodo(periodoDoMes(recorte.mes)), tipo: recorte.tipo, categoriaId: recorte.categoriaId }
+      : intervaloDoPeriodo(mesAtual()),
+  )
   const [totalItens, setTotalItens] = useState(0)
   const [totalPaginas, setTotalPaginas] = useState(0)
 
