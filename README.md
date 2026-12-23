@@ -22,7 +22,22 @@ atualizada automaticamente a cada release.
 
 <!-- versoes:inicio -->
 
-Versão atual: **0.3.0**. Histórico completo no [CHANGELOG](CHANGELOG.md).
+Versão atual: **0.4.0**. Histórico completo no [CHANGELOG](CHANGELOG.md).
+
+### 0.4.0 — 23/12/2026
+
+**Funcionalidades**
+
+- **layout:** da profundidade ao vidro com campo, luz e niveis de elevacao
+- **layout:** deixa a beirada clara num anel claro so
+- **layout:** espelha no tema claro a beirada de tres bordas
+- **layout:** inverte o reflexo da borda do cartao claro em sombra
+- **layout:** mantem o botao de adicionar verde nos dois temas
+- **layout:** nomeia o fundo da marca e o foco, e corrige dois contrastes
+- **layout:** poe os tres feixes no campo do tema claro
+- **layout:** separa as cores de significado da cor da marca
+
+_E mais 14 itens no [CHANGELOG](CHANGELOG.md)._
 
 ### 0.3.0 — 04/12/2026
 
@@ -52,23 +67,6 @@ dias, pelos dias em que houve gasto nela, e abre a escolha das categorias. Reque
 - **api:** reconhece o custo diario e as receitas de hoje no planejamento
 - **planejamento:** mostra a media de cada categoria do custo diario
 - **planejamento:** mostra o custo diario e so a meta e as receitas no cartao
-
-### 0.1.0 — 09/11/2026
-
-Primeira versão marcada do GeFinX. Reúne a interface construída até aqui em React 19 com Vite e
-Tailwind: painel, transações, contas, planejamento e relatórios, com tema claro e escuro e
-navegação adaptada ao celular.
-
-**Funcionalidades**
-
-- **auth:** login por usuário e senha, troca de senha, saída de todos os dispositivos e aviso quando a sessão expira
-- **painel:** saldo em destaque, contas em cartões, movimentação por mês ou pelos últimos dias e lançamento direto
-- **transacoes:** formulário em modal com máscara de valor, transferência entre contas, filtros, paginação e seletor de período
-- **contas:** saldo por conta, com renomear e excluir num menu ancorado
-- **categorias:** cadastro com editar e excluir num menu ancorado
-- **planejamento:** meta diária, pagamento pelo cartão, histórico com desfazer, recorrência, parcelamento, etiquetas e selo "vence hoje"
-- **relatorios:** receitas, despesas e categorias mês a mês
-- **layout:** tema claro e escuro, vidro líquido nos cartões, barra de abas no celular e confirmações em modal próprio
 
 <!-- versoes:fim -->
 
