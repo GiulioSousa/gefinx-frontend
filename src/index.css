@@ -44,6 +44,19 @@
     alfa o branco de baixo vaza por ela. Ver a seção 4 da PALETA.md.
   */
   --fio-alfa: 0.7;
+
+  /*
+    Os dois fios do tema claro. Aqui eles sao escuros, e nao brancos: contra uma pagina clara o
+    branco nao tem para onde subir — o cartao ja e quase branco —, entao quem separa a peca do
+    campo e uma linha escura, e o branco fica para o miolo entre as duas. E o espelho do tema
+    escuro, onde o miolo e preto e os fios sao brancos. Ver a secao 4 da PALETA.md.
+
+    A borda 2 do tema claro e branca e **opaca**, pela mesma razao que a do escuro e preta e
+    opaca: ela e o que cobre os 1,5px de fora da faixa que desenha a borda 3. Com alfa, a borda 3
+    vazaria inteira por ela.
+  */
+  --fio-claro-externo: rgb(15 23 43 / 0.22);
+  --fio-claro-interno: rgb(15 23 43 / 0.12);
 }
 
 @media (min-resolution: 2dppx) {
@@ -178,13 +191,13 @@ body::after {
     position: relative;
     isolation: isolate;
     box-shadow:
-      0 0 0 var(--fio-externo) rgb(255 255 255 / var(--fio-alfa)),
-      0 0 0 calc(var(--fio-externo) + 1px) rgb(15 23 43 / 0.14),
+      /* borda 1 */
+      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 2px 6px -1px rgb(15 23 43 / 0.22),
       0 18px 40px -14px rgb(15 23 43 / 0.45),
-      inset 0 0 0 3px rgb(15 23 43 / 0.16),
-      inset 3px 4px 10px -5px rgb(255 255 255 / 0.95),
-      inset -3px -4px 10px -5px rgb(255 255 255 / 0.5);
+      /* borda 3: 2px de escuro, dos quais a borda 2 cobre 1,5px */
+      inset 0 0 0 2px var(--fio-claro-interno),
+      inset 3px 4px 10px -5px rgb(255 255 255 / 0.95);
   }
 
   /*
@@ -268,17 +281,11 @@ body::after {
   .vidro-luz::after {
     content: '';
     position: absolute;
-    inset: 1px;
+    inset: 0;
     border-radius: inherit;
-    padding: 0.5px;
+    padding: 1.5px;
     pointer-events: none;
-    background: linear-gradient(
-      135deg,
-      oklch(1 0 0 / 1) 0%,
-      oklch(1 0 0 / 0.52) 30%,
-      oklch(1 0 0 / 0.24) 62%,
-      oklch(1 0 0 / 0.12) 100%
-    );
+    background: rgb(255 255 255);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -329,13 +336,13 @@ body::after {
   /* Quem flutua está mais perto da luz: vidro mais grosso, aro e reflexo mais fortes. */
   .vidro-luz-forte {
     box-shadow:
-      0 0 0 var(--fio-externo) rgb(255 255 255 / var(--fio-alfa)),
-      0 0 0 calc(var(--fio-externo) + 1px) rgb(15 23 43 / 0.16),
+      /* borda 1 */
+      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 4px 10px -2px rgb(15 23 43 / 0.3),
       0 30px 64px -22px rgb(15 23 43 / 0.55),
-      inset 0 0 0 4px rgb(15 23 43 / 0.18),
-      inset 4px 5px 12px -6px rgb(255 255 255 / 1),
-      inset -4px -5px 12px -6px rgb(255 255 255 / 0.6);
+      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px var(--fio-claro-interno),
+      inset 4px 5px 12px -6px rgb(255 255 255 / 1);
   }
 
   .dark .vidro-luz-forte {
@@ -352,13 +359,7 @@ body::after {
 
   .vidro-luz-forte::after {
     padding: 1px;
-    background: linear-gradient(
-      135deg,
-      oklch(1 0 0 / 1) 0%,
-      oklch(1 0 0 / 0.64) 30%,
-      oklch(1 0 0 / 0.32) 62%,
-      oklch(1 0 0 / 0.18) 100%
-    );
+    background: rgb(255 255 255);
   }
 
   .dark .vidro-luz-forte::after {
@@ -426,9 +427,11 @@ body::after {
   */
   .vidro-luz-miudo {
     box-shadow:
-      0 0 0 var(--fio-externo) rgb(255 255 255 / var(--fio-alfa)),
-      0 0 0 calc(var(--fio-externo) + 1px) rgb(15 23 43 / 0.12),
-      0 2px 8px -3px rgb(15 23 43 / 0.3);
+      /* borda 1 */
+      0 0 0 var(--fio-externo) var(--fio-claro-externo),
+      0 2px 8px -3px rgb(15 23 43 / 0.3),
+      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px var(--fio-claro-interno);
   }
 
   .dark .vidro-luz-miudo {
@@ -441,14 +444,8 @@ body::after {
   }
 
   .vidro-luz-miudo::after {
-    padding: 0.5px;
-    background: linear-gradient(
-      135deg,
-      oklch(1 0 0 / 0.55) 0%,
-      oklch(1 0 0 / 0.2) 36%,
-      oklch(1 0 0 / 0.09) 68%,
-      oklch(1 0 0 / 0.05) 100%
-    );
+    padding: 1px;
+    background: rgb(255 255 255);
   }
 
   /*
@@ -499,10 +496,12 @@ body::after {
   */
   .vidro-luz-miudo-solto {
     box-shadow:
-      0 0 0 var(--fio-externo) rgb(255 255 255 / var(--fio-alfa)),
-      0 0 0 calc(var(--fio-externo) + 1px) rgb(15 23 43 / 0.12),
+      /* borda 1 */
+      0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 4px 10px -2px rgb(15 23 43 / 0.3),
-      0 24px 50px -20px rgb(15 23 43 / 0.5);
+      0 24px 50px -20px rgb(15 23 43 / 0.5),
+      /* borda 3: 1,5px de escuro, dos quais a borda 2 cobre 1px */
+      inset 0 0 0 1.5px var(--fio-claro-interno);
   }
 
   .dark .vidro-luz-miudo-solto {
@@ -525,8 +524,8 @@ body::after {
   .vidro-barra {
     position: relative;
     box-shadow:
-      0 var(--fio-externo) 0 0 rgb(255 255 255 / var(--fio-alfa)),
-      0 calc(var(--fio-externo) + 1px) 0 0 rgb(15 23 43 / 0.12),
+      /* borda 1, so na aresta de baixo */
+      0 var(--fio-externo) 0 0 var(--fio-claro-externo),
       0 8px 20px -12px rgb(15 23 43 / 0.35);
   }
 
@@ -540,15 +539,10 @@ body::after {
   .vidro-barra::after {
     content: '';
     position: absolute;
-    inset: auto 0 1px 0;
-    height: 0.5px;
+    inset: auto 0 0 0;
+    height: 1.5px;
     pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      oklch(1 0 0 / 0.9) 0%,
-      oklch(1 0 0 / 0.3) 55%,
-      oklch(1 0 0 / 0.12) 100%
-    );
+    background: rgb(255 255 255);
   }
 
   .dark .vidro-barra::after {
