@@ -71,14 +71,14 @@ export function Modal({ titulo, aoFechar, fecharAoTocarFora = true, children }: 
           ficaria cinza, e o texto auxiliar e as mensagens de erro cairiam abaixo de AA. */}
       <div className={`flex max-h-[calc(100dvh-2rem)] flex-col rounded-lg ${VIDRO_FLUTUANTE}`}>
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
-          <h2 id={idDoTitulo} className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h2 id={idDoTitulo} className="text-lg font-semibold text-titulo">
             {titulo}
           </h2>
           <button
             type="button"
             onClick={aoFechar}
             aria-label="Fechar"
-            className="-mr-2 rounded-md p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="-mr-2 rounded-md p-2 text-neutro hover:bg-realce"
           >
             <svg
               className="h-5 w-5"

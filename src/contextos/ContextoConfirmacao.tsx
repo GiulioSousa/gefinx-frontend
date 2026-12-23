@@ -69,7 +69,7 @@ export function ProvedorConfirmacao({ children }: { children: ReactNode }) {
       {children}
       {aberto && (
         <Modal titulo={aberto.pedido.titulo} aoFechar={() => responder(null)}>
-          <p className="text-sm text-slate-700 dark:text-slate-300">{aberto.pedido.mensagem}</p>
+          <p className="text-sm text-rotulo">{aberto.pedido.mensagem}</p>
 
           {aberto.opcoes.length > 0 && (
             <fieldset className="mt-3 space-y-2">
@@ -77,18 +77,18 @@ export function ProvedorConfirmacao({ children }: { children: ReactNode }) {
               {aberto.opcoes.map((opcao) => (
                 <label
                   key={opcao.valor}
-                  className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-300 p-3 has-checked:border-emerald-600 dark:border-slate-700 dark:has-checked:border-emerald-400"
+                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-emerald-600 dark:has-checked:border-emerald-400"
                 >
                   <input
                     type="radio"
                     name={grupo}
                     checked={escolhida === opcao.valor}
                     onChange={() => setEscolhida(opcao.valor)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600 dark:accent-emerald-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-marca-plena"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">{opcao.rotulo}</span>
-                    <span className="block text-sm text-slate-600 dark:text-slate-300">{opcao.descricao}</span>
+                    <span className="block text-sm font-medium text-titulo">{opcao.rotulo}</span>
+                    <span className="block text-sm text-neutro">{opcao.descricao}</span>
                   </span>
                 </label>
               ))}
@@ -110,7 +110,7 @@ export function ProvedorConfirmacao({ children }: { children: ReactNode }) {
               type="button"
               data-foco-inicial
               onClick={() => responder(null)}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
             >
               Cancelar
             </button>

@@ -63,10 +63,10 @@ function porcentagem(parte: number, todo: number): number {
 */
 const SELO: Record<SituacaoDaDespesa, { rotulo: string; classe: string } | null> = {
   VENCE_HOJE: { rotulo: 'Vence hoje', classe: 'text-orange-700 dark:text-orange-400' },
-  COBERTA: { rotulo: 'Coberta', classe: 'text-emerald-700 dark:text-emerald-400' },
+  COBERTA: { rotulo: 'Coberta', classe: 'text-marca' },
   EM_ANDAMENTO: null,
-  SEM_DIAS_DE_TRABALHO: { rotulo: 'Sem dias de trabalho', classe: 'text-amber-700 dark:text-amber-300' },
-  ATRASADA: { rotulo: 'Atrasada', classe: 'text-red-600 dark:text-red-400' },
+  SEM_DIAS_DE_TRABALHO: { rotulo: 'Sem dias de trabalho', classe: 'text-aviso' },
+  ATRASADA: { rotulo: 'Atrasada', classe: 'text-negativo' },
 }
 
 /** Ao lado do prazo, em texto e não em selo: os selos ficam para a situação da despesa. */
@@ -89,7 +89,7 @@ function Barra({ valor, rotulo }: { valor: number; rotulo: string }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(valor)}
-      className="h-2 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10"
+      className="h-2 overflow-hidden rounded-full bg-trilho"
     >
       <div className="h-full rounded-full bg-emerald-600 transition-[width]" style={{ width: `${valor}%` }} />
     </div>
@@ -375,7 +375,7 @@ export function Planejamento() {
   }
 
   if (carregando) {
-    return <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
+    return <p className="text-auxiliar">Carregando...</p>
   }
 
   const contasDeFora = contas.filter((conta) => !conta.entraNoPlanejamento)
@@ -421,13 +421,13 @@ export function Planejamento() {
     <div className="space-y-6">
       {/* Quebra a linha em tela estreita: título e dois botões com texto não cabem em 360 px. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Planejamento</h1>
+        <h1 className="text-xl font-semibold text-titulo">Planejamento</h1>
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={abrirConfiguracaoDoDizimo}
             disabled={!plano}
-            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce disabled:opacity-60"
           >
             <svg
               className="h-5 w-5"
@@ -449,7 +449,7 @@ export function Planejamento() {
             type="button"
             onClick={() => setMostrarCalendario(true)}
             disabled={!plano}
-            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce disabled:opacity-60"
           >
             <svg
               className="h-5 w-5"
@@ -471,7 +471,7 @@ export function Planejamento() {
           <button
             type="button"
             onClick={() => setMostrarContas(true)}
-            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce"
           >
             <svg
               className="h-5 w-5"
@@ -491,14 +491,14 @@ export function Planejamento() {
         </div>
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {plano && (
         <>
           <TopoDoPlano plano={plano} contasDeFora={contasDeFora} />
 
           <section aria-labelledby="titulo-despesas" className="space-y-3">
-            <h2 id="titulo-despesas" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 id="titulo-despesas" className="text-lg font-semibold text-titulo">
               Despesas planejadas
             </h2>
 
@@ -524,7 +524,7 @@ export function Planejamento() {
             )}
 
             {despesas.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-auxiliar">
                 Nenhuma despesa planejada. Adicione uma com o valor e o prazo de pagamento, e o planejamento diz quanto
                 falta e quanto ganhar por dia até lá.
               </p>
@@ -573,10 +573,10 @@ export function Planejamento() {
                   </div>
                   {/* O filtro é só da lista: a meta diária e o "faltam" de cada cartão continuam
                       contando todas, porque todas disputam o mesmo saldo. */}
-                  <p aria-live="polite" className="text-sm text-slate-600 empty:hidden dark:text-slate-300">
+                  <p aria-live="polite" className="text-sm text-neutro empty:hidden">
                     {filtrando && (
                       <>
-                        <span className="font-medium text-slate-900 dark:text-slate-100">
+                        <span className="font-medium text-titulo">
                           {itensVisiveis.length} {itensVisiveis.length === 1 ? 'despesa' : 'despesas'} ·{' '}
                           {formatarMoeda(totalVisivel)}
                         </span>
@@ -603,13 +603,13 @@ export function Planejamento() {
                         className={`${LINHA_TOCAVEL} block w-full space-y-2 p-4 text-left`}
                       >
                         <span className="flex items-start justify-between gap-3">
-                          <span className="font-medium text-slate-900 dark:text-slate-100">{item.descricao}</span>
-                          <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="font-medium text-titulo">{item.descricao}</span>
+                          <span className="shrink-0 font-semibold text-titulo">
                             {formatarMoeda(item.valor)}
                           </span>
                         </span>
 
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-auxiliar">
                           <span>até {formatarPrazo(item.prazo)}</span>
                           {item.recorrencia && <span>· {REPETICAO[item.recorrencia]}</span>}
                           {item.totalDeParcelas !== null && (
@@ -636,7 +636,7 @@ export function Planejamento() {
                           rotulo={`${item.descricao}: ${formatarMoeda(coberto)} de ${formatarMoeda(item.valor)} cobertos pelo saldo`}
                         />
 
-                        <span className="block text-sm text-slate-600 dark:text-slate-300">
+                        <span className="block text-sm text-neutro">
                           <DetalheDoItem item={item} pendente={plano.pendente} />
                         </span>
                       </button>
@@ -818,12 +818,12 @@ function CartaoDoDizimo({
       <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
         <button type="button" onClick={aoAbrir} className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}>
           <span className="flex items-start justify-between gap-3">
-            <span className="font-medium text-slate-900 dark:text-slate-100">{dizimo.descricao}</span>
-            <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <span className="font-medium text-titulo">{dizimo.descricao}</span>
+            <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-marca">
               {dizimo.devido + dizimo.anterior > 0 ? 'Quitado' : 'Nada devido'}
             </span>
           </span>
-          <span className="block text-sm text-slate-600 dark:text-slate-300">
+          <span className="block text-sm text-neutro">
             {dizimo.devido + dizimo.anterior > 0
               ? `${formatarMoeda(dizimo.pago)} pagos de ${formatarMoeda(dizimo.devido + dizimo.anterior)}. Novas receitas do mês reabrem o restante.`
               : 'Ainda não há receita no mês. O dízimo cresce a cada receita lançada.'}
@@ -842,11 +842,11 @@ function CartaoDoDizimo({
     <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
       <button type="button" onClick={aoAbrir} className={`${LINHA_TOCAVEL} block w-full space-y-2 p-4 text-left`}>
         <span className="flex items-start justify-between gap-3">
-          <span className="font-medium text-slate-900 dark:text-slate-100">{item.descricao}</span>
-          <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.valor)}</span>
+          <span className="font-medium text-titulo">{item.descricao}</span>
+          <span className="shrink-0 font-semibold text-titulo">{formatarMoeda(item.valor)}</span>
         </span>
 
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-auxiliar">
           <span>até {formatarPrazo(item.prazo)}</span>
           <span>
             · {formatarMoeda(dizimo.devido)} devidos
@@ -863,7 +863,7 @@ function CartaoDoDizimo({
           rotulo={`${item.descricao}: ${formatarMoeda(coberto)} de ${formatarMoeda(item.valor)} cobertos pelo saldo`}
         />
 
-        <span className="block text-sm text-slate-600 dark:text-slate-300">
+        <span className="block text-sm text-neutro">
           {item.falta > 0
             ? `Faltam ${formatarMoeda(item.falta)}. É o primeiro a ser coberto pelo saldo, antes das despesas.`
             : 'O saldo de agora cobre o dízimo: falta pagar.'}
@@ -921,35 +921,35 @@ function CartaoDaMeta({ plano, contasDeFora }: { plano: Plano; contasDeFora: Con
 
   return (
     <div className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
-      <p className="text-sm text-slate-500 dark:text-slate-400">Meta do dia</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900 sm:text-4xl dark:text-slate-100">
+      <p className="text-sm text-auxiliar">Meta do dia</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-titulo sm:text-4xl">
         {formatarMoeda(plano.metaDiaria)}
       </p>
 
       <dl className="mt-4 space-y-2 border-t border-slate-900/10 pt-3 text-sm dark:border-white/10">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-slate-600 dark:text-slate-300">Receitas de hoje</dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+          <dt className="text-neutro">Receitas de hoje</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-marca">
             {formatarMoeda(plano.receitasDeHoje)}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="min-w-0 text-slate-600 dark:text-slate-300">
+          <dt className="min-w-0 text-neutro">
             Saldo considerado
             {contasDeFora.length > 0 && (
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
+              <span className="block text-xs text-auxiliar">
                 sem {contasDeFora.map((conta) => conta.nome).join(', ')}
               </span>
             )}
           </dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <dd className="shrink-0 font-semibold tabular-nums text-titulo">
             {formatarMoeda(plano.saldoAtual)}
           </dd>
         </div>
       </dl>
 
       {folga && (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-3 text-sm text-neutro">
           Hoje não conta: <span className="font-medium">{folga}</span>. A meta vale para os próximos dias de trabalho.
         </p>
       )}
@@ -985,11 +985,11 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
   return (
     <section aria-labelledby="titulo-resumo-do-plano" className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="titulo-resumo-do-plano" className="text-sm text-slate-500 dark:text-slate-400">
+        <h2 id="titulo-resumo-do-plano" className="text-sm text-auxiliar">
           Resumo do plano
         </h2>
         {/* A data do corte à vista: sem ela, o total menor que a soma da lista pareceria um erro. */}
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-sm text-neutro">
           {doMes.length} {doMes.length === 1 ? 'pendente' : 'pendentes'} até {formatarDia(fimDoMes)}
         </p>
       </div>
@@ -1001,22 +1001,22 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
       */}
       <dl className="mt-3 space-y-2 text-sm sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
         <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
-          <dt className="text-slate-500 dark:text-slate-400">A pagar</dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-slate-900 sm:mt-0.5 sm:text-xl dark:text-slate-100">
+          <dt className="text-auxiliar">A pagar</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-titulo sm:mt-0.5 sm:text-xl">
             {formatarMoeda(aPagar)}
           </dd>
         </div>
         <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
-          <dt className="text-slate-500 dark:text-slate-400">O saldo cobre</dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-emerald-700 sm:mt-0.5 sm:text-xl dark:text-emerald-400">
+          <dt className="text-auxiliar">O saldo cobre</dt>
+          <dd className="shrink-0 font-semibold tabular-nums text-marca sm:mt-0.5 sm:text-xl">
             {formatarMoeda(coberto)}
           </dd>
         </div>
         <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
-          <dt className="text-slate-500 dark:text-slate-400">Falta</dt>
+          <dt className="text-auxiliar">Falta</dt>
           <dd
             className={`shrink-0 font-semibold tabular-nums sm:mt-0.5 sm:text-xl ${
-              falta > 0 ? 'text-slate-900 dark:text-slate-100' : 'text-emerald-700 dark:text-emerald-400'
+              falta > 0 ? 'text-titulo' : 'text-marca'
             }`}
           >
             {formatarMoeda(falta)}
@@ -1031,9 +1031,9 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
         />
       </div>
 
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-neutro">
         {atrasadas > 0 && (
-          <span className="font-medium text-red-600 dark:text-red-400">
+          <span className="font-medium text-negativo">
             {atrasadas} {atrasadas === 1 ? 'atrasada' : 'atrasadas'}
           </span>
         )}
@@ -1074,32 +1074,32 @@ function CartaoDoCustoDiario({
     <div className={`overflow-hidden rounded-lg ${VIDRO}`}>
       <button type="button" onClick={aoEscolher} className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}>
         <span className="flex items-start justify-between gap-3">
-          <span className="font-medium text-slate-900 dark:text-slate-100">Custo diário</span>
+          <span className="font-medium text-titulo">Custo diário</span>
           {custo && (
-            <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+            <span className="shrink-0 font-semibold text-titulo">
               {formatarMoeda(custo.porDia)}
-              <span className="text-sm font-normal text-slate-500 dark:text-slate-400"> /dia</span>
+              <span className="text-sm font-normal text-auxiliar"> /dia</span>
             </span>
           )}
         </span>
 
         {custo ? (
           <>
-            <span className="block text-sm text-slate-500 dark:text-slate-400">
+            <span className="block text-sm text-auxiliar">
               Média de {formatarDia(custo.inicio)} a {formatarDia(custo.fim)}, nos dias com gasto. Entra todo dia na meta.
             </span>
-            <span className="block space-y-0.5 text-sm text-slate-600 dark:text-slate-300">
+            <span className="block space-y-0.5 text-sm text-neutro">
               {custo.categorias.map((media) => (
                 <span key={media.categoriaId} className="flex items-baseline justify-between gap-3">
                   <span>
                     {nomePorId.get(media.categoriaId) ?? 'Categoria'}
                     {media.diasComGasto > 0 ? (
-                      <span className="text-slate-500 dark:text-slate-400">
+                      <span className="text-auxiliar">
                         {' '}
                         · {formatarMoeda(media.total)} em {media.diasComGasto} {media.diasComGasto === 1 ? 'dia' : 'dias'}
                       </span>
                     ) : (
-                      <span className="text-slate-500 dark:text-slate-400"> · sem gasto no período</span>
+                      <span className="text-auxiliar"> · sem gasto no período</span>
                     )}
                   </span>
                   <span className="shrink-0">{formatarMoeda(media.porDia)}</span>
@@ -1108,7 +1108,7 @@ function CartaoDoCustoDiario({
             </span>
           </>
         ) : (
-          <span className="block text-sm text-slate-600 dark:text-slate-300">
+          <span className="block text-sm text-neutro">
             Escolha as categorias do dia a dia, como alimentação e combustível, para somar à meta a média do que se gastou
             nelas nos últimos 30 dias.
           </span>

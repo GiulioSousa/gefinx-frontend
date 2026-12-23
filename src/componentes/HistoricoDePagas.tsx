@@ -47,7 +47,7 @@ function Diferenca({ despesa }: { despesa: DespesaPaga }) {
   const diferenca = Math.abs(despesa.valorPago - despesa.valorPlanejado)
   const sentido = despesa.valorPago > despesa.valorPlanejado ? 'a mais' : 'a menos'
   return (
-    <span className="block text-sm text-slate-600 dark:text-slate-300">
+    <span className="block text-sm text-neutro">
       Planejado: {formatarMoeda(despesa.valorPlanejado)} — {formatarMoeda(diferenca)} {sentido}.
     </span>
   )
@@ -169,7 +169,7 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
   return (
     <section aria-labelledby="titulo-pagas" className="space-y-3">
       {/* O botão vai dentro do título, e não o contrário: título não pode morar em botão. */}
-      <h2 id="titulo-pagas" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <h2 id="titulo-pagas" className="text-lg font-semibold text-titulo">
         <button
           type="button"
           onClick={() => setAberto((atual) => !atual)}
@@ -179,7 +179,7 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
         >
           Pagas
           <svg
-            className={`h-5 w-5 shrink-0 text-slate-500 transition-transform dark:text-slate-400 ${aberto ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 shrink-0 text-auxiliar transition-transform ${aberto ? 'rotate-180' : ''}`}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -195,13 +195,13 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
 
       {aberto && (
         <div id="lista-pagas" className="space-y-3">
-          {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
-          <p aria-live="polite" className="text-sm text-slate-600 empty:hidden dark:text-slate-300">
+          {erro && <p className="text-sm text-negativo">{erro}</p>}
+          <p aria-live="polite" className="text-sm text-neutro empty:hidden">
             {aviso}
           </p>
 
           {!erro && !carregando && pagas.length === 0 && (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-auxiliar">
               Nenhuma despesa paga ainda. Ao marcar uma despesa como paga, ela sai do plano e aparece aqui.
             </p>
           )}
@@ -222,19 +222,19 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
                     className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}
                   >
                     <span className="flex items-start justify-between gap-3">
-                      <span className="font-medium text-slate-900 dark:text-slate-100">{despesa.descricao}</span>
-                      <span className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="font-medium text-titulo">{despesa.descricao}</span>
+                      <span className="shrink-0 font-semibold text-titulo">
                         {formatarMoeda(despesa.valorPago ?? despesa.valorPlanejado)}
                       </span>
                     </span>
 
                     {despesa.dataPagamento === null ? (
-                      <span className="block text-sm text-slate-500 dark:text-slate-400">
+                      <span className="block text-sm text-auxiliar">
                         Prazo {formatarData(despesa.prazo)}. O pagamento não foi encontrado.
                       </span>
                     ) : (
                       <>
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-auxiliar">
                           <span>paga em {formatarData(despesa.dataPagamento)}</span>
                           {despesa.totalDeParcelas !== null && (
                             <span>
@@ -242,7 +242,7 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
                             </span>
                           )}
                           {despesa.pagaComAtraso && (
-                            <span className="rounded-full border border-current px-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+                            <span className="rounded-full border border-current px-2 text-xs font-medium text-aviso">
                               Após o prazo, {formatarData(despesa.prazo)}
                             </span>
                           )}
@@ -252,7 +252,7 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
                           </span>
                         </span>
                         {/* Linha própria: emendadas à data, quebravam com o separador no começo da linha. */}
-                        <span className="block text-sm text-slate-500 dark:text-slate-400">
+                        <span className="block text-sm text-auxiliar">
                           {[despesa.conta, despesa.categoria].filter(Boolean).join(' · ')}
                         </span>
                       </>
@@ -265,13 +265,13 @@ export function HistoricoDePagas({ versao, hoje, etiquetas, aoDesfazer }: Histor
             </ul>
           )}
 
-          {carregando && <p className="text-sm text-slate-500 dark:text-slate-400">Carregando...</p>}
+          {carregando && <p className="text-sm text-auxiliar">Carregando...</p>}
 
           {!carregando && pagina + 1 < totalPaginas && (
             <button
               type="button"
               onClick={mostrarMais}
-              className="w-full rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="w-full rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce"
             >
               Mostrar mais
             </button>

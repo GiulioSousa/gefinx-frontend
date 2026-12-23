@@ -160,12 +160,12 @@ export function FormularioTransacao({
             resto evita digitar metade do formulário para descobrir que era de outro formato. A
             linha inteira, porque "Transferência" não cabe ao lado das outras em meia coluna. */}
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Tipo</legend>
+          <legend className="mb-1 block text-sm font-medium text-rotulo">Tipo</legend>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {TIPOS.map((opcao) => (
               <label
                 key={opcao.tipo}
-                className="flex items-center gap-2 py-1 text-sm text-slate-700 dark:text-slate-300"
+                className="flex items-center gap-2 py-1 text-sm text-rotulo"
               >
                 <input
                   type="radio"
@@ -173,7 +173,7 @@ export function FormularioTransacao({
                   value={opcao.tipo}
                   checked={tipo === opcao.tipo}
                   onChange={() => trocarTipo(opcao.tipo)}
-                  className="h-4 w-4 accent-emerald-600 dark:accent-emerald-400"
+                  className="h-4 w-4 accent-marca-plena"
                 />
                 {opcao.rotulo}
               </label>
@@ -182,7 +182,7 @@ export function FormularioTransacao({
         </fieldset>
 
         {avisoDeDescarte && (
-          <p role="status" className="text-sm text-amber-700 sm:col-span-2 dark:text-amber-300">
+          <p role="status" className="text-sm text-aviso sm:col-span-2">
             {avisoDeDescarte}
           </p>
         )}
@@ -191,37 +191,37 @@ export function FormularioTransacao({
             despesa, ou o da transação em edição —, e cair num grupo de rádio faria a primeira
             tecla trocar o tipo em vez de escrever. */}
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Descrição</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Descrição</label>
           <input
             value={descricao}
             onChange={(evento) => setDescricao(evento.target.value)}
             required
             data-foco-inicial
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             placeholder={ehTransferencia ? 'Ex: Reserva do mes' : 'Ex: Supermercado'}
           />
           <ErroDeCampo mensagem={errosPorCampo.descricao} />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Valor</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Valor</label>
           <CampoDeValor
             centavos={centavos}
             aoMudar={setCentavos}
             required
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
           />
           <ErroDeCampo mensagem={errosPorCampo.valor} />
         </div>
 
         {!ehTransferencia && (
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria</label>
+            <label className="mb-1 block text-sm font-medium text-rotulo">Categoria</label>
             <select
               value={categoriaId}
               onChange={(evento) => setCategoriaId(Number(evento.target.value))}
               required
-              className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             >
               <option value="" disabled>
                 Selecione...
@@ -237,14 +237,14 @@ export function FormularioTransacao({
         )}
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          <label className="mb-1 block text-sm font-medium text-rotulo">
             {ehTransferencia ? 'Conta de origem' : 'Conta'}
           </label>
           <select
             value={contaId}
             onChange={(evento) => setContaId(Number(evento.target.value))}
             required
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
           >
             <option value="" disabled>
               Selecione...
@@ -260,12 +260,12 @@ export function FormularioTransacao({
 
         {ehTransferencia && (
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Conta de destino</label>
+            <label className="mb-1 block text-sm font-medium text-rotulo">Conta de destino</label>
             <select
               value={contaDestinoId}
               onChange={(evento) => setContaDestinoId(Number(evento.target.value))}
               required
-              className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             >
               <option value="" disabled>
                 Selecione...
@@ -281,32 +281,32 @@ export function FormularioTransacao({
         )}
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Data</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Data</label>
           <input
             type="date"
             value={dataTransacao}
             onChange={(evento) => setDataTransacao(evento.target.value)}
             required
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
           />
           <ErroDeCampo mensagem={errosPorCampo.dataTransacao} />
         </div>
       </div>
 
       {ehTransferencia && (
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-auxiliar">
           Transferência move dinheiro entre suas contas: não entra como receita nem como despesa, e o saldo
           consolidado não muda.
         </p>
       )}
 
       {contasInsuficientes && (
-        <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mt-3 text-sm text-aviso">
           É preciso ter pelo menos duas contas para transferir. Cadastre outra na tela de Contas.
         </p>
       )}
 
-      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-negativo">{erro}</p>}
 
       <div className="mt-4 flex gap-2">
         <button
@@ -319,7 +319,7 @@ export function FormularioTransacao({
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

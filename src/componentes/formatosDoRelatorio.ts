@@ -41,6 +41,6 @@ export function comMaiuscula(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
-export const POSITIVO = 'text-emerald-700 dark:text-emerald-400'
-export const NEGATIVO = 'text-red-600 dark:text-red-400'
-export const NEUTRO = 'text-slate-500 dark:text-slate-400'
+export const POSITIVO = 'text-marca'
+export const NEGATIVO = 'text-negativo'
+export const NEUTRO = 'text-auxiliar'

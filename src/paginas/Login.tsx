@@ -48,7 +48,7 @@ export function Login() {
             grande — quem chega aqui pode estar vindo de um link, e é ela que responde em que
             app a senha está sendo pedida. */}
         <LogoEmpilhada className="mx-auto mb-6 w-48" />
-        <h1 className="mb-6 text-center text-xl font-semibold text-slate-900 dark:text-slate-100">Entrar</h1>
+        <h1 className="mb-6 text-center text-xl font-semibold text-titulo">Entrar</h1>
 
         {sessaoExpirada && !erro && (
           <p
@@ -61,7 +61,7 @@ export function Login() {
 
         <form onSubmit={aoSubmeter} className="space-y-4">
           <div>
-            <label htmlFor="usuario" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="usuario" className="mb-1 block text-sm font-medium text-rotulo">
               Usuário
             </label>
             <input
@@ -74,12 +74,12 @@ export function Login() {
               value={usuario}
               onChange={(evento) => setUsuario(evento.target.value)}
               required
-              className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             />
             <ErroDeCampo mensagem={errosPorCampo.usuario} />
           </div>
           <div>
-            <label htmlFor="senha" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="senha" className="mb-1 block text-sm font-medium text-rotulo">
               Senha
             </label>
             <input
@@ -90,12 +90,12 @@ export function Login() {
               value={senha}
               onChange={(evento) => setSenha(evento.target.value)}
               required
-              className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             />
             <ErroDeCampo mensagem={errosPorCampo.senha} />
           </div>
 
-          {erro && !temErroDeCampo && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+          {erro && !temErroDeCampo && <p className="text-sm text-negativo">{erro}</p>}
 
           <button
             type="submit"

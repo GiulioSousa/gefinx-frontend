@@ -150,13 +150,13 @@ export function Relatorios() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Relatório mensal</h1>
+        <h1 className="text-xl font-semibold text-titulo">Relatório mensal</h1>
         <SeletorDeQuantidade quantidade={quantidade} aoMudar={escolherQuantidade} />
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
-      {meses === null && !erro && <p className="text-slate-500 dark:text-slate-400">Carregando...</p>}
+      {meses === null && !erro && <p className="text-auxiliar">Carregando...</p>}
 
       {meses && (
         <div aria-busy={atualizando} className={`space-y-6 transition-opacity ${atualizando ? 'opacity-60' : ''}`}>
@@ -198,8 +198,8 @@ function SeletorDeQuantidade({ quantidade, aoMudar }: { quantidade: Quantidade; 
               key={opcao}
               className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
                 marcada
-                  ? `${BOLHA} font-semibold text-emerald-700 dark:text-emerald-400`
-                  : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
+                  ? `${BOLHA} font-semibold text-marca`
+                  : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <input type="radio" name={grupo} checked={marcada} onChange={() => aoMudar(opcao)} className="sr-only" />
@@ -237,10 +237,10 @@ function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoS
   return (
     <section aria-labelledby="titulo-periodo" className={`space-y-4 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="titulo-periodo" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h2 id="titulo-periodo" className="text-base font-semibold text-titulo">
           No período
         </h2>
-        <span className="text-sm text-slate-500 dark:text-slate-400">
+        <span className="text-sm text-auxiliar">
           {mesDaTabela(desdeOPrimeiroLancamento(meses)[0].mes)} a {mesDaTabela(meses[meses.length - 1].mes)}
         </span>
       </div>
@@ -252,11 +252,11 @@ function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoS
         <ValorDoPeriodo
           rotulo="Resultado"
           valor={formatarComSinal(resultado)}
-          classe={resultado < 0 ? NEGATIVO : 'text-slate-900 dark:text-slate-100'}
+          classe={resultado < 0 ? NEGATIVO : 'text-titulo'}
         />
       </dl>
 
-      <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+      <div className="space-y-1 text-sm text-neutro">
         {parte !== null && (
           <p>
             {resultado >= 0 ? (
@@ -272,8 +272,8 @@ function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoS
         )}
         {mediaDeEntrada !== null && mediaDeSaida !== null && (
           <p>
-            Por mês, em média, entram <strong className="text-slate-900 dark:text-slate-100">{formatarMoeda(mediaDeEntrada)}</strong> e
-            saem <strong className="text-slate-900 dark:text-slate-100">{formatarMoeda(mediaDeSaida)}</strong>{' '}
+            Por mês, em média, entram <strong className="text-titulo">{formatarMoeda(mediaDeEntrada)}</strong> e
+            saem <strong className="text-titulo">{formatarMoeda(mediaDeSaida)}</strong>{' '}
             <span className={NEUTRO}>
               ({fechados.length} {fechados.length === 1 ? 'mês fechado' : 'meses fechados'} com lançamentos)
             </span>
@@ -291,10 +291,10 @@ function ResumoDoPeriodo({ meses, aoSelecionar }: { meses: MesDoRelatorio[]; aoS
   )
 }
 
-function ValorDoPeriodo({ rotulo, valor, classe = 'text-slate-900 dark:text-slate-100' }: { rotulo: string; valor: string; classe?: string }) {
+function ValorDoPeriodo({ rotulo, valor, classe = 'text-titulo' }: { rotulo: string; valor: string; classe?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 sm:block">
-      <dt className="text-sm text-slate-500 dark:text-slate-400">{rotulo}</dt>
+      <dt className="text-sm text-auxiliar">{rotulo}</dt>
       <dd className={`font-semibold tabular-nums sm:mt-0.5 sm:text-lg ${classe}`}>{valor}</dd>
     </div>
   )
@@ -308,8 +308,8 @@ function MesDeDestaque({ rotulo, mes, aoSelecionar }: { rotulo: string; mes: Mes
       onClick={() => aoSelecionar(mes.mes)}
       className={`rounded-full px-3 py-1 text-left transition-colors hover:bg-slate-900/5 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:hover:bg-white/10 ${VIDRO}`}
     >
-      <span className="text-slate-500 dark:text-slate-400">{rotulo}: </span>
-      <span className="font-medium text-slate-900 dark:text-slate-100">{mesDaTabela(mes.mes)}</span>{' '}
+      <span className="text-auxiliar">{rotulo}: </span>
+      <span className="font-medium text-titulo">{mesDaTabela(mes.mes)}</span>{' '}
       <span className={`tabular-nums ${mes.resultado < 0 ? NEGATIVO : POSITIVO}`}>{formatarComSinal(mes.resultado)}</span>
     </button>
   )
@@ -342,10 +342,10 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
   return (
     <section aria-labelledby="titulo-grafico" className={`space-y-3 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titulo-grafico" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h2 id="titulo-grafico" className="text-base font-semibold text-titulo">
           Receitas e despesas
         </h2>
-        <ul className="flex gap-4 text-sm text-slate-600 dark:text-slate-300">
+        <ul className="flex gap-4 text-sm text-neutro">
           {(['RECEITA', 'DESPESA'] as const).map((tipo) => (
             <li key={tipo} className="flex items-center gap-1.5">
               <span aria-hidden="true" className={`h-3 w-3 rounded-sm ${COR[tipo]}`} />
@@ -357,7 +357,7 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
 
       <div className="flex gap-2">
         {/* Eixo: só três marcas, arredondadas. Os valores exatos estão no tooltip e na tabela. */}
-        <div aria-hidden="true" className="relative h-44 w-10 shrink-0 text-right text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+        <div aria-hidden="true" className="relative h-44 w-10 shrink-0 text-right text-[11px] tabular-nums text-auxiliar">
           {marcas.map((marca) => (
             <span key={marca} className="absolute right-0 -translate-y-1/2" style={{ top: `${100 - (marca / topo) * 100}%` }}>
               {compacto.format(marca)}
@@ -411,7 +411,7 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
                   </span>
                   <span
                     className={`mt-1 text-[11px] ${rotuloAlternado ? 'max-[359px]:invisible' : ''} ${
-                      marcado ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'
+                      marcado ? 'font-semibold text-titulo' : 'text-auxiliar'
                     }`}
                   >
                     {mesCurto(mes.mes)}
@@ -427,7 +427,7 @@ function GraficoMensal({ meses: periodo, selecionado, aoSelecionar }: PropsDosMe
         </div>
       </div>
 
-      <p className="text-xs text-slate-500 dark:text-slate-400">
+      <p className="text-xs text-auxiliar">
         {cortado && <>Desde {mesDaTabela(meses[0].mes)}, o primeiro mês com lançamentos. </>}
         Toque num mês para ver as categorias dele.
       </p>
@@ -451,14 +451,14 @@ function Dica({ mes, posicao }: { mes: MesDoRelatorio; posicao: number }) {
       className="pointer-events-none absolute top-0 z-10 w-max rounded-md border border-white/70 bg-white/95 p-2 text-sm shadow-lg backdrop-blur-sm dark:border-white/15 dark:bg-slate-900/95"
       style={{ left: `${posicao * 100}%`, transform: `translateX(${deslocamento})` }}
     >
-      <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">{comMaiuscula(mesPorExtenso(mes.mes))}</p>
+      <p className="mb-1 text-xs font-medium text-auxiliar">{comMaiuscula(mesPorExtenso(mes.mes))}</p>
       {(['RECEITA', 'DESPESA'] as const).map((tipo) => (
         <p key={tipo} className="flex items-center gap-2">
           <span aria-hidden="true" className={`h-0.5 w-3 rounded-full ${COR[tipo]}`} />
-          <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+          <span className="font-semibold text-titulo tabular-nums">
             {formatarMoeda(tipo === 'RECEITA' ? mes.receitas : mes.despesas)}
           </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">{ROTULO[tipo]}</span>
+          <span className="text-xs text-auxiliar">{ROTULO[tipo]}</span>
         </p>
       ))}
     </div>
@@ -489,7 +489,7 @@ function TabelaMensal({
     .slice(meses.length - mostrados)
   return (
     <section aria-labelledby="titulo-tabela" className={`rounded-lg ${VIDRO}`}>
-      <h2 id="titulo-tabela" className="px-4 pt-4 text-base font-semibold text-slate-900 sm:px-5 dark:text-slate-100">
+      <h2 id="titulo-tabela" className="px-4 pt-4 text-base font-semibold text-titulo sm:px-5">
         Mês a mês
       </h2>
       {/*
@@ -502,7 +502,7 @@ function TabelaMensal({
       <div className="mt-2 overflow-x-auto pb-2">
         {/* 13px e colunas mais juntas abaixo de sm: com o saldo na casa dos dez mil, a tabela passava 28px da largura de 375px. */}
         <table className="w-full text-[13px] sm:text-sm">
-          <thead className="text-xs text-slate-500 dark:text-slate-400">
+          <thead className="text-xs text-auxiliar">
             <tr>
               <th scope="col" className="py-2 pr-1.5 pl-3 text-left font-medium sm:pr-2 sm:pl-5">Mês</th>
               <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-3">Receitas</th>
@@ -529,21 +529,21 @@ function TabelaMensal({
                       aria-pressed={marcado}
                       aria-label={comMaiuscula(mesPorExtenso(mes.mes))}
                       className={`underline-offset-2 hover:underline ${
-                        marcado ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'
+                        marcado ? 'font-semibold text-titulo' : 'text-rotulo'
                       }`}
                     >
                       {mesDaTabela(mes.mes)}
                     </button>
                   </th>
-                  <td className={`${celula} text-slate-700 dark:text-slate-300`}>{formatarMoeda(mes.receitas)}</td>
-                  <td className={`${celula} text-slate-700 dark:text-slate-300`}>
+                  <td className={`${celula} text-rotulo`}>{formatarMoeda(mes.receitas)}</td>
+                  <td className={`${celula} text-rotulo`}>
                     {formatarMoeda(mes.despesas)}
                     <VariacaoDasDespesas atual={mes.despesas} anterior={anterior?.despesas} />
                   </td>
-                  <td className={`${celula} hidden sm:table-cell ${mes.resultado < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'}`}>
+                  <td className={`${celula} hidden sm:table-cell ${mes.resultado < 0 ? 'text-negativo' : 'text-titulo'}`}>
                     {formatarMoeda(mes.resultado)}
                   </td>
-                  <td className={`${celula} pr-3 font-medium text-slate-900 sm:pr-5 dark:text-slate-100`}>
+                  <td className={`${celula} pr-3 font-medium text-titulo sm:pr-5`}>
                     {formatarMoeda(mes.saldoAoFim)}
                     <span className={`block text-[11px] font-normal sm:hidden ${mes.resultado < 0 ? NEGATIVO : NEUTRO}`}>
                       <span className="sr-only">resultado do mês </span>
@@ -633,7 +633,7 @@ function TotaisPorCategoria({
   return (
     <section aria-labelledby="titulo-categorias" className={`space-y-4 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="titulo-categorias" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h2 id="titulo-categorias" className="text-base font-semibold text-titulo">
           Por categoria em <span className="whitespace-nowrap">{mesPorExtenso(mes)}</span>
         </h2>
         <fieldset>
@@ -646,8 +646,8 @@ function TotaisPorCategoria({
                   key={opcao}
                   className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
                     marcada
-                      ? `${BOLHA} font-semibold text-emerald-700 dark:text-emerald-400`
-                      : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
+                      ? `${BOLHA} font-semibold text-marca`
+                      : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
                   <input type="radio" name={grupo} checked={marcada} onChange={() => aoMudarTipo(opcao)} className="sr-only" />
@@ -659,7 +659,7 @@ function TotaisPorCategoria({
         </fieldset>
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {emAndamento && totais && totais.length > 0 && (
         <p className={`text-xs ${NEUTRO}`}>
@@ -668,7 +668,7 @@ function TotaisPorCategoria({
       )}
 
       {totais && totais.length === 0 && (
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-auxiliar">
           Nenhuma {tipo === 'DESPESA' ? 'despesa' : 'receita'} neste mês.
         </p>
       )}
@@ -687,16 +687,16 @@ function TotaisPorCategoria({
                   className={`block space-y-1 rounded-md px-2 py-1.5 ${LINHA_TOCAVEL}`}
                 >
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate text-slate-700 dark:text-slate-300">
+                    <span className="min-w-0 truncate text-rotulo">
                       {item.nome}
                       <span aria-hidden="true" className="ml-1 text-slate-400 dark:text-slate-500">›</span>
                     </span>
                     <span className="shrink-0 tabular-nums">
-                      <span className="font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.total)}</span>
-                      <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">{Math.round(fatia)}%</span>
+                      <span className="font-semibold text-titulo">{formatarMoeda(item.total)}</span>
+                      <span className="ml-2 text-xs text-auxiliar">{Math.round(fatia)}%</span>
                     </span>
                   </div>
-                  <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
+                  <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-trilho">
                     <div className={`h-full rounded-full ${COR[tipo]}`} style={{ width: `${fatia}%` }} />
                   </div>
                   <ComparacaoComAMedia item={item} tipo={tipo} />

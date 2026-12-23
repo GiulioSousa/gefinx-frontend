@@ -11,12 +11,69 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
+  Os papéis de cor.
+
+  Até aqui cada elemento carregava o par — `text-slate-900 dark:text-slate-100` —, e a cor do
+  tema claro e a do escuro moravam lado a lado em 38 arquivos. Isso tinha dois defeitos: trocar
+  um tom exigia varrer o projeto, e era fácil mexer no claro e esquecer a irmã do escuro.
+
+  Agora cada papel é um token, e o tema é resolvido por variável. No componente fica só
+  `text-titulo`: sem `dark:`, porque não há mais o que repetir.
+
+  O `@theme inline` é o que torna isso possível. Um `@theme` comum congela o valor na hora de
+  gerar o utilitário; com `inline`, o utilitário sai como `var(--tom-titulo)` e continua sendo
+  resolvido em tempo de execução — que é o que deixa a classe `.dark` no <html> trocar o tom
+  sem recompilar nada.
+
+  Os valores apontam para a escala do próprio Tailwind, que a versão 4 publica como variáveis
+  CSS (`--color-slate-900` e companhia). Então os tokens nomeiam papéis, não cores: trocar a
+  paleta é reescrever as duas listas abaixo, e nada mais.
+
+  Os tons com alfa são escritos com `color-mix`, e não com a sintaxe `/10` do Tailwind, porque
+  aqui eles são valores de variável e não classes.
+
+  O que **não** virou token, de propósito: as cores que aparecem uma ou duas vezes, onde o
+  token custaria mais do que resolve, e o material de vidro, que já mora no `vidro.ts`.
+*/
+@theme inline {
+  --color-titulo: var(--tom-titulo);
+  --color-rotulo: var(--tom-rotulo);
+  --color-neutro: var(--tom-neutro);
+  --color-auxiliar: var(--tom-auxiliar);
+  --color-negativo: var(--tom-negativo);
+  --color-marca: var(--tom-marca);
+  --color-marca-plena: var(--tom-marca-plena);
+  --color-aviso: var(--tom-aviso);
+  --color-contorno: var(--tom-contorno);
+  --color-realce: var(--tom-realce);
+  --color-linha: var(--tom-linha);
+  --color-linha-no-vidro: var(--tom-linha-no-vidro);
+  --color-trilho: var(--tom-trilho);
+}
+
+
+/*
   Diz ao navegador em qual esquema desenhar o que não é nosso: a barra de rolagem, a lista
   que o <select> abre e o calendário do <input type="date">, que continuariam brancos por
   dentro de uma tela escura porque nenhuma classe alcança esses controles.
 */
 :root {
   color-scheme: light;
+
+  /* Os papéis de cor no tema claro. Ver o comentário acima do `@theme inline`. */
+  --tom-titulo: var(--color-slate-900);
+  --tom-rotulo: var(--color-slate-700);
+  --tom-neutro: var(--color-slate-600);
+  --tom-auxiliar: var(--color-slate-500);
+  --tom-negativo: var(--color-red-600);
+  --tom-marca: var(--color-emerald-700);
+  --tom-marca-plena: var(--color-emerald-600);
+  --tom-aviso: var(--color-amber-700);
+  --tom-contorno: var(--color-slate-300);
+  --tom-realce: var(--color-slate-100);
+  --tom-linha: var(--color-slate-100);
+  --tom-linha-no-vidro: color-mix(in oklab, var(--color-slate-900) 10%, transparent);
+  --tom-trilho: color-mix(in oklab, var(--color-slate-900) 10%, transparent);
 
   /*
     A espessura do fio branco que contorna o vidro por fora.
@@ -67,6 +124,21 @@
 
 .dark {
   color-scheme: dark;
+
+  /* Os mesmos papéis no tema escuro. Nenhum componente sabe destes valores. */
+  --tom-titulo: var(--color-slate-100);
+  --tom-rotulo: var(--color-slate-300);
+  --tom-neutro: var(--color-slate-300);
+  --tom-auxiliar: var(--color-slate-400);
+  --tom-negativo: var(--color-red-400);
+  --tom-marca: var(--color-emerald-400);
+  --tom-marca-plena: var(--color-emerald-400);
+  --tom-aviso: var(--color-amber-300);
+  --tom-contorno: var(--color-slate-700);
+  --tom-realce: var(--color-slate-800);
+  --tom-linha: var(--color-slate-800);
+  --tom-linha-no-vidro: color-mix(in oklab, white 10%, transparent);
+  --tom-trilho: color-mix(in oklab, white 10%, transparent);
 }
 
 /*

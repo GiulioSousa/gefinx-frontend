@@ -39,7 +39,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
   }, [meses])
 
   if (erro) {
-    return <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>
+    return <p className="text-sm text-negativo">{erro}</p>
   }
   if (dados === null) {
     return null
@@ -52,7 +52,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
 
   return (
     <section aria-labelledby="titulo-pontualidade" className={`space-y-3 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
-      <h2 id="titulo-pontualidade" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <h2 id="titulo-pontualidade" className="text-base font-semibold text-titulo">
         Planejadas no prazo
       </h2>
 
@@ -60,12 +60,12 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
         <p className={`text-sm ${NEUTRO}`}>Nenhuma despesa planejada foi paga ou venceu nos últimos {meses} meses.</p>
       ) : (
         <>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            <strong className="text-lg text-slate-900 tabular-nums dark:text-slate-100">{parteNoPrazo(total)}</strong> no prazo:{' '}
+          <p className="text-sm text-neutro">
+            <strong className="text-lg text-titulo tabular-nums">{parteNoPrazo(total)}</strong> no prazo:{' '}
             {total.noPrazo} de {quantidade} {quantidade === 1 ? 'despesa' : 'despesas'}.
           </p>
           <Barra contagem={total} />
-          <ul className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+          <ul className="space-y-1 text-sm text-neutro">
             <Linha cor={COR_NO_PRAZO}>{total.noPrazo} no prazo</Linha>
             {total.comAtraso > 0 && (
               <Linha cor={COR_COM_ATRASO}>
@@ -81,7 +81,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
 
           {temEtiquetas && (
             <details className="text-sm">
-              <summary className="w-fit cursor-pointer rounded-md font-medium text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-400">
+              <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-emerald-500">
                 Ver por etiqueta
               </summary>
               <ul className="mt-3 space-y-3">
@@ -93,7 +93,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
                         <span className="min-w-0">
                           {etiqueta ? <SeloDaEtiqueta etiqueta={etiqueta} /> : <span className={NEUTRO}>Sem etiqueta</span>}
                         </span>
-                        <span className="shrink-0 text-slate-700 tabular-nums dark:text-slate-300">
+                        <span className="shrink-0 text-rotulo tabular-nums">
                           {grupo.contagem.noPrazo} de {somar(grupo.contagem)}
                           <span className={`ml-2 text-xs ${NEUTRO}`}>{parteNoPrazo(grupo.contagem)}</span>
                         </span>

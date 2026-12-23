@@ -6,7 +6,7 @@ import { CLASSE_DA_COR, CORES_DA_ETIQUETA } from './coresDaEtiqueta'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 /**
  * A etiqueta no cartão. Cantos retos e a bolinha cheia a separam dos selos de situação, que são
@@ -39,7 +39,7 @@ function EscolhaDeCor({ cor, aoMudar }: { cor: CorDaEtiqueta; aoMudar: (cor: Cor
   const grupo = useId()
   return (
     <fieldset>
-      <legend className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Cor</legend>
+      <legend className="mb-1 block text-sm font-medium text-rotulo">Cor</legend>
       <div className="flex flex-wrap gap-1">
         {CORES_DA_ETIQUETA.map((opcao) => (
           <label
@@ -114,9 +114,9 @@ export function EditorDeEtiqueta({ inicial, rotuloDoBotao, aoSalvar, aoCancelar 
   const temErroDeCampo = Object.keys(errosPorCampo).length > 0
 
   return (
-    <div className="space-y-3 rounded-md border border-slate-300 p-3 dark:border-slate-700">
+    <div className="space-y-3 rounded-md border border-contorno p-3">
       <div>
-        <label htmlFor={idDoNome} className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label htmlFor={idDoNome} className="mb-1 block text-sm font-medium text-rotulo">
           Nome
         </label>
         <input
@@ -135,12 +135,12 @@ export function EditorDeEtiqueta({ inicial, rotuloDoBotao, aoSalvar, aoCancelar 
       <EscolhaDeCor cor={cor} aoMudar={setCor} />
 
       {aparado !== '' && (
-        <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="flex items-center gap-2 text-sm text-neutro">
           Prévia: <SeloDaEtiqueta etiqueta={{ nome: aparado, cor }} />
         </p>
       )}
 
-      {erro && !temErroDeCampo && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="text-sm text-negativo">{erro}</p>}
 
       <div className="flex gap-2">
         <button
@@ -154,7 +154,7 @@ export function EditorDeEtiqueta({ inicial, rotuloDoBotao, aoSalvar, aoCancelar 
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-3 py-1.5 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

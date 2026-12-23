@@ -3,7 +3,7 @@ import type { ConfiguracaoDoDizimo } from '../tipos'
 import { extrairMensagemErro } from '../api/erros'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 interface EscolhaDoDizimoProps {
   configuracao: ConfiguracaoDoDizimo
@@ -64,13 +64,13 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
 
   return (
     <form onSubmit={aoSubmeter} className="space-y-4">
-      <p className="text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-sm text-auxiliar">
         10% das receitas de cada mês, de todas as contas, menos as despesas marcadas abaixo. Vence no último dia do mês
         e entra no planejamento como uma despesa, que pode ser paga em frações. O saldo inicial de uma conta não conta
         como receita.
       </p>
 
-      <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-slate-900 dark:text-slate-100">
+      <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-titulo">
         <input
           type="checkbox"
           checked={ativo}
@@ -84,7 +84,7 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
       {ativo && (
         <>
           <div>
-            <label htmlFor="inicio-do-dizimo" className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="inicio-do-dizimo" className="mb-1 block text-sm font-medium text-rotulo">
               A partir de
             </label>
             <input
@@ -98,9 +98,9 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
           </div>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">Despesas que descontam</legend>
+            <legend className="mb-2 text-sm font-medium text-rotulo">Despesas que descontam</legend>
             {configuracao.categorias.length === 0 ? (
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <p className="text-sm text-neutro">
                 Nenhuma categoria de despesa cadastrada. Crie as categorias em Transações.
               </p>
             ) : (
@@ -108,7 +108,7 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
                 {configuracao.categorias.map((categoria) => (
                   <label
                     key={categoria.id}
-                    className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm text-slate-900 hover:bg-slate-900/5 dark:text-slate-100 dark:hover:bg-white/5"
+                    className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm text-titulo hover:bg-slate-900/5 dark:hover:bg-white/5"
                   >
                     <input
                       type="checkbox"
@@ -121,7 +121,7 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
                 ))}
               </div>
             )}
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-auxiliar">
               As frações pagas do dízimo nunca descontam, mesmo que a categoria delas esteja marcada.
             </p>
           </fieldset>
@@ -129,12 +129,12 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
       )}
 
       {!ativo && configuracao.inicio !== null && (
-        <p className="text-sm text-amber-700 dark:text-amber-300">
+        <p className="text-sm text-aviso">
           O dízimo sai do planejamento. As frações já pagas continuam em Transações.
         </p>
       )}
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       <div className="flex gap-2">
         <button
@@ -147,7 +147,7 @@ export function EscolhaDoDizimo({ configuracao, hoje, aoSalvar, aoCancelar }: Es
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

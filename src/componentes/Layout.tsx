@@ -13,7 +13,7 @@ import { BARRA, BARRA_DE_ABAS, BOLHA } from './vidro'
 
 const linkClasse = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+    isActive ? 'bg-emerald-600 text-white' : 'text-neutro hover:bg-realce'
   }`
 
 // Ícone com o nome da aba embaixo: o desenho de uma etiqueta não diz "Categorias" a quem
@@ -30,8 +30,8 @@ const linkClasse = ({ isActive }: { isActive: boolean }) =>
 const abaClasse = ({ isActive }: { isActive: boolean }) =>
   `relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-xs transition-colors max-[359px]:text-[11px] max-[359px]:tracking-tight ${
     isActive
-      ? 'font-semibold text-emerald-700 dark:text-emerald-400'
-      : 'font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
+      ? 'font-semibold text-marca'
+      : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'
   }`
 
 /*
@@ -215,8 +215,8 @@ export function Layout({ children }: { children: ReactNode }) {
               title="Conta"
               className={`rounded-md p-2 ${
                 ancoraDaConta
-                  ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-slate-100 text-titulo dark:bg-slate-800'
+                  : 'text-neutro hover:bg-realce'
               }`}
             >
               <svg
@@ -244,7 +244,7 @@ export function Layout({ children }: { children: ReactNode }) {
             >
               {/* O símbolo ao lado do nome: o menu abre fora do cabeçalho, por cima do
                   conteúdo, e é o que amarra ele de volta ao app. */}
-              <span className="flex items-center gap-2 px-3 pt-1.5 pb-2 text-sm text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-2 px-3 pt-1.5 pb-2 text-sm text-auxiliar">
                 <Simbolo className="h-4 w-4 shrink-0" />
                 <span className="truncate">{usuario}</span>
               </span>
@@ -284,7 +284,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       {erro && (
-        <p className="mx-auto max-w-5xl px-4 pt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>
+        <p className="mx-auto max-w-5xl px-4 pt-3 text-sm text-negativo">{erro}</p>
       )}
       {/* Tocar fora não fecha: as senhas digitadas se perderiam num toque acidental. */}
       {trocandoSenha && (

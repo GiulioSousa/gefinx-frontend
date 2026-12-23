@@ -76,7 +76,7 @@ export function Categorias() {
   }
 
   if (carregando) {
-    return <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
+    return <p className="text-auxiliar">Carregando...</p>
   }
 
   const receitas = categorias.filter((categoria) => categoria.tipo === 'RECEITA')
@@ -93,7 +93,7 @@ export function Categorias() {
           caminho de volta à vista no celular além do voltar do aparelho. */}
       <Link
         to="/transacoes"
-        className="-mb-4 -ml-2 inline-flex items-center gap-1 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="-mb-4 -ml-2 inline-flex items-center gap-1 rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce"
       >
         <svg
           className="h-4 w-4"
@@ -110,7 +110,7 @@ export function Categorias() {
         Transações
       </Link>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Categorias</h1>
+        <h1 className="text-xl font-semibold text-titulo">Categorias</h1>
         {!mostrarFormulario && (
           <button
             onClick={abrirNovoFormulario}
@@ -121,7 +121,7 @@ export function Categorias() {
         )}
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {mostrarFormulario && (
         <FormularioCategoria
@@ -175,11 +175,11 @@ interface ListaCategoriasProps {
 function ListaCategorias({ titulo, categorias, idComMenu, aoTocar }: ListaCategoriasProps) {
   return (
     <div className={`rounded-lg ${VIDRO}`}>
-      <h2 className="border-b border-slate-200 dark:border-slate-800 px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">{titulo}</h2>
+      <h2 className="border-b border-slate-200 dark:border-slate-800 px-4 py-3 text-sm font-semibold text-rotulo">{titulo}</h2>
       {categorias.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">Nenhuma categoria cadastrada.</p>
+        <p className="px-4 py-3 text-sm text-auxiliar">Nenhuma categoria cadastrada.</p>
       ) : (
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        <ul className="divide-y divide-linha">
           {categorias.map((categoria) => (
             <li key={categoria.id}>
               {/* A linha inteira é o botão: Editar e Excluir só aparecem no menu que ela abre. */}
@@ -188,7 +188,7 @@ function ListaCategorias({ titulo, categorias, idComMenu, aoTocar }: ListaCatego
                 onClick={(evento) => aoTocar(categoria, evento.currentTarget)}
                 aria-haspopup="true"
                 aria-expanded={idComMenu === categoria.id}
-                className={`${LINHA_TOCAVEL} w-full px-4 py-2.5 text-left text-sm text-slate-900 dark:text-slate-100`}
+                className={`${LINHA_TOCAVEL} w-full px-4 py-2.5 text-left text-sm text-titulo`}
               >
                 {categoria.nome}
               </button>

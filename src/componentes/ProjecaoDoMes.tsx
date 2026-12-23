@@ -39,7 +39,7 @@ export function ProjecaoDoMes() {
   }, [])
 
   if (projecao === null) {
-    return erro ? <p className="text-sm text-red-600 dark:text-red-400">{erro}</p> : null
+    return erro ? <p className="text-sm text-negativo">{erro}</p> : null
   }
 
   const fim = new Date(`${projecao.fim}T00:00:00`)
@@ -49,7 +49,7 @@ export function ProjecaoDoMes() {
   return (
     <section aria-labelledby="titulo-projecao" className={`space-y-4 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 id="titulo-projecao" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h2 id="titulo-projecao" className="text-base font-semibold text-titulo">
           Projeção do mês
         </h2>
         <span className={`text-sm ${NEUTRO}`}>
@@ -62,7 +62,7 @@ export function ProjecaoDoMes() {
         <Leitura rotulo="Ganhando a meta" valor={projecao.comAMeta} />
       </dl>
 
-      <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+      <div className="space-y-1 text-sm text-neutro">
         <p>
           {projecao.diasDeTrabalho === 0 ? (
             'Não há mais dias de trabalho neste mês: as duas leituras são a mesma.'
@@ -79,7 +79,7 @@ export function ProjecaoDoMes() {
       </div>
 
       <details className="text-sm">
-        <summary className="w-fit cursor-pointer rounded-md font-medium text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-400">
+        <summary className="w-fit cursor-pointer rounded-md font-medium text-marca focus-visible:outline-2 focus-visible:outline-emerald-500">
           Ver a conta
         </summary>
         <dl className="mt-3 space-y-1">
@@ -120,7 +120,7 @@ function Leitura({ rotulo, valor }: { rotulo: string; valor: number }) {
   return (
     <div className="flex items-baseline justify-between gap-3 sm:block">
       <dt className={`text-sm ${NEUTRO}`}>{rotulo}</dt>
-      <dd className={`font-semibold tabular-nums sm:mt-0.5 sm:text-lg ${valor < 0 ? NEGATIVO : 'text-slate-900 dark:text-slate-100'}`}>
+      <dd className={`font-semibold tabular-nums sm:mt-0.5 sm:text-lg ${valor < 0 ? NEGATIVO : 'text-titulo'}`}>
         {formatarMoeda(valor)}
       </dd>
     </div>
@@ -132,8 +132,8 @@ function Parcela({ rotulo, valor, total = false }: { rotulo: string; valor: numb
     <div
       className={`flex items-baseline justify-between gap-3 ${
         total
-          ? 'border-t border-slate-900/10 pt-1 pb-2 font-semibold text-slate-900 dark:border-white/10 dark:text-slate-100'
-          : 'text-slate-600 dark:text-slate-300'
+          ? 'border-t border-slate-900/10 pt-1 pb-2 font-semibold text-titulo dark:border-white/10'
+          : 'text-neutro'
       }`}
     >
       <dt className="min-w-0">{rotulo}</dt>

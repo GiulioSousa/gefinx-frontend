@@ -59,7 +59,7 @@ export function GerenciarEtiquetas({ etiquetas, aoMudar }: GerenciarEtiquetasPro
 
   if (etiquetas.length === 0) {
     return (
-      <p className="text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-sm text-auxiliar">
         Nenhuma etiqueta ainda. Crie a primeira no formulário da despesa, em "Nova etiqueta".
       </p>
     )
@@ -67,8 +67,8 @@ export function GerenciarEtiquetas({ etiquetas, aoMudar }: GerenciarEtiquetasPro
 
   return (
     <div className="space-y-3">
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
-      <ul className="divide-y divide-slate-900/10 dark:divide-white/10">
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
+      <ul className="divide-y divide-linha-no-vidro">
         {etiquetas.map((etiqueta) => (
           <li key={etiqueta.id} className="py-2">
             {emEdicao === etiqueta.id ? (
@@ -82,14 +82,14 @@ export function GerenciarEtiquetas({ etiquetas, aoMudar }: GerenciarEtiquetasPro
               <div className="flex items-center justify-between gap-3">
                 <span className="min-w-0 space-y-0.5">
                   <SeloDaEtiqueta etiqueta={etiqueta} />
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">{descreverUso(etiqueta.despesas)}</span>
+                  <span className="block text-xs text-auxiliar">{descreverUso(etiqueta.despesas)}</span>
                 </span>
                 <span className="flex shrink-0 gap-1">
                   <button
                     type="button"
                     onClick={() => setEmEdicao(etiqueta.id)}
                     aria-label={`Editar a etiqueta ${etiqueta.nome}`}
-                    className="rounded-md px-2 py-1 text-sm font-medium text-emerald-700 hover:bg-slate-100 dark:text-emerald-400 dark:hover:bg-slate-800"
+                    className="rounded-md px-2 py-1 text-sm font-medium text-marca hover:bg-realce"
                   >
                     Editar
                   </button>
@@ -97,7 +97,7 @@ export function GerenciarEtiquetas({ etiquetas, aoMudar }: GerenciarEtiquetasPro
                     type="button"
                     onClick={() => excluir(etiqueta)}
                     aria-label={`Excluir a etiqueta ${etiqueta.nome}`}
-                    className="rounded-md px-2 py-1 text-sm font-medium text-red-600 hover:bg-slate-100 dark:text-red-400 dark:hover:bg-slate-800"
+                    className="rounded-md px-2 py-1 text-sm font-medium text-negativo hover:bg-realce"
                   >
                     Excluir
                   </button>

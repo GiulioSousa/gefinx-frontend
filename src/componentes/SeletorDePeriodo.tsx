@@ -42,7 +42,7 @@ function Seta({ direcao }: { direcao: 'anterior' | 'seguinte' }) {
 }
 
 const BOTAO_DE_SETA =
-  'rounded-md p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+  'rounded-md p-2 text-neutro hover:bg-realce'
 
 /**
  * O período, em duas linhas: os atalhos à vista, e embaixo o que eles significam agora — no
@@ -84,8 +84,8 @@ export function SeletorDePeriodo({ periodo, aoMudar, descricaoForaDosAtalhos = '
                 key={opcao.rotulo}
                 className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-center text-sm whitespace-nowrap transition-colors has-focus-visible:outline-2 has-focus-visible:outline-emerald-500 ${
                   marcada
-                    ? `${BOLHA} font-semibold text-emerald-700 dark:text-emerald-400`
-                    : 'font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100'
+                    ? `${BOLHA} font-semibold text-marca`
+                    : 'font-medium text-neutro hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 <input
@@ -117,7 +117,7 @@ export function SeletorDePeriodo({ periodo, aoMudar, descricaoForaDosAtalhos = '
             >
               <Seta direcao="anterior" />
             </button>
-            <p aria-live="polite" className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            <p aria-live="polite" className="text-sm font-medium text-titulo">
               {nomeDoMes(periodo.ano, periodo.mes)}
             </p>
             <button
@@ -131,7 +131,7 @@ export function SeletorDePeriodo({ periodo, aoMudar, descricaoForaDosAtalhos = '
             </button>
           </>
         ) : (
-          <p aria-live="polite" className="w-full text-center text-sm text-slate-500 dark:text-slate-400">
+          <p aria-live="polite" className="w-full text-center text-sm text-auxiliar">
             {descricao()}
           </p>
         )}

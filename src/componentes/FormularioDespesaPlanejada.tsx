@@ -11,10 +11,10 @@ import { GerenciarEtiquetas } from './GerenciarEtiquetas'
 import { Modal } from './Modal'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 const CAMPO_DE_NUMERO =
-  'w-20 rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-20 rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 /** Vazio é nulo: as parcelas são opcionais. */
 function numeroOuNulo(texto: string): number | null {
@@ -125,7 +125,7 @@ export function FormularioDespesaPlanejada({
     <form onSubmit={aoSubmeter}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Descrição</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Descrição</label>
           <input
             value={descricao}
             onChange={(evento) => setDescricao(evento.target.value)}
@@ -139,13 +139,13 @@ export function FormularioDespesaPlanejada({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Valor</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Valor</label>
           <CampoDeValor centavos={centavos} aoMudar={setCentavos} required className={CAMPO} />
           <ErroDeCampo mensagem={errosPorCampo.valor} />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Pagar até</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Pagar até</label>
           <input
             type="date"
             value={prazo}
@@ -160,9 +160,9 @@ export function FormularioDespesaPlanejada({
             "Nenhuma" fica marcada sem etiqueta, e marcá-la desmarca todas. Na terceira, as outras
             se desabilitam: tirar uma libera a vaga. */}
         <fieldset className="sm:col-span-2" aria-describedby={dicaDoLimite}>
-          <legend className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
+          <legend className="mb-1 block text-sm font-medium text-rotulo">
             Etiquetas{' '}
-            <span id={dicaDoLimite} className="font-normal text-slate-500 dark:text-slate-400">
+            <span id={dicaDoLimite} className="font-normal text-auxiliar">
               (opcional, até {MAXIMO_DE_ETIQUETAS})
             </span>
           </legend>
@@ -196,7 +196,7 @@ export function FormularioDespesaPlanejada({
               <button
                 type="button"
                 onClick={() => setCriandoEtiqueta(true)}
-                className="rounded-md px-2 py-1 text-sm font-medium text-emerald-700 hover:bg-slate-100 dark:text-emerald-400 dark:hover:bg-slate-800"
+                className="rounded-md px-2 py-1 text-sm font-medium text-marca hover:bg-realce"
               >
                 + Nova etiqueta
               </button>
@@ -205,7 +205,7 @@ export function FormularioDespesaPlanejada({
               <button
                 type="button"
                 onClick={() => setGerenciandoEtiquetas(true)}
-                className="rounded-md px-2 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="rounded-md px-2 py-1 text-sm font-medium text-neutro hover:bg-realce"
               >
                 Gerenciar
               </button>
@@ -222,12 +222,12 @@ export function FormularioDespesaPlanejada({
         {/* À vista, como o tipo da transação: são só três, e escondê-las numa lista faria a
             repetição passar despercebida no cadastro. */}
         <fieldset className="sm:col-span-2">
-          <legend className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Repete</legend>
+          <legend className="mb-1 block text-sm font-medium text-rotulo">Repete</legend>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {REPETICOES.map((opcao) => (
               <label
                 key={opcao.valor ?? 'nao'}
-                className="flex items-center gap-2 py-1 text-sm text-slate-700 dark:text-slate-300"
+                className="flex items-center gap-2 py-1 text-sm text-rotulo"
               >
                 <input
                   type="radio"
@@ -235,7 +235,7 @@ export function FormularioDespesaPlanejada({
                   value={opcao.valor ?? 'NAO_REPETE'}
                   checked={recorrencia === opcao.valor}
                   onChange={() => setRecorrencia(opcao.valor)}
-                  className="h-4 w-4 accent-emerald-600 dark:accent-emerald-400"
+                  className="h-4 w-4 accent-marca-plena"
                 />
                 {opcao.rotulo}
               </label>
@@ -247,10 +247,10 @@ export function FormularioDespesaPlanejada({
         {/* Só na que se repete: a parcelada é uma recorrente com fim. */}
         {recorrencia && (
           <div className="sm:col-span-2">
-            <span className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
-              Parcelas <span className="font-normal text-slate-500 dark:text-slate-400">(opcional)</span>
+            <span className="mb-1 block text-sm font-medium text-rotulo">
+              Parcelas <span className="font-normal text-auxiliar">(opcional)</span>
             </span>
-            <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <div className="flex items-center gap-2 text-sm text-rotulo">
               <input
                 type="number"
                 inputMode="numeric"
@@ -274,7 +274,7 @@ export function FormularioDespesaPlanejada({
               />
             </div>
             <ErroDeCampo mensagem={errosPorCampo.parcela ?? errosPorCampo.totalDeParcelas} />
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-auxiliar">
               Para compra parcelada ou mensalidade com fim: a série para na última. Em branco, repete sem fim.
             </p>
           </div>
@@ -282,7 +282,7 @@ export function FormularioDespesaPlanejada({
 
         {editandoSerie && (
           <fieldset className="sm:col-span-2">
-            <legend className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Aplicar a</legend>
+            <legend className="mb-1 block text-sm font-medium text-rotulo">Aplicar a</legend>
             <div className="space-y-2">
               {[
                 { valor: false, rotulo: 'Somente esta ocorrência', descricao: 'As outras ocorrências ficam como estão.' },
@@ -298,7 +298,7 @@ export function FormularioDespesaPlanejada({
               ].map((opcao) => (
                 <label
                   key={String(opcao.valor)}
-                  className="flex cursor-pointer items-start gap-3 rounded-md border border-slate-300 p-3 has-checked:border-emerald-600 dark:border-slate-700 dark:has-checked:border-emerald-400"
+                  className="flex cursor-pointer items-start gap-3 rounded-md border border-contorno p-3 has-checked:border-emerald-600 dark:has-checked:border-emerald-400"
                 >
                   <input
                     type="radio"
@@ -306,11 +306,11 @@ export function FormularioDespesaPlanejada({
                     value={opcao.valor ? 'SERIE' : 'ESTA'}
                     checked={naSerie === opcao.valor}
                     onChange={() => setNaSerie(opcao.valor)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600 dark:accent-emerald-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-marca-plena"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">{opcao.rotulo}</span>
-                    <span className="block text-sm text-slate-600 dark:text-slate-300">{opcao.descricao}</span>
+                    <span className="block text-sm font-medium text-titulo">{opcao.rotulo}</span>
+                    <span className="block text-sm text-neutro">{opcao.descricao}</span>
                   </span>
                 </label>
               ))}
@@ -320,7 +320,7 @@ export function FormularioDespesaPlanejada({
       </div>
 
       {recorrencia && (
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-auxiliar">
           {parcelada && numeroDaParcela === numeroDoTotal ? (
             <>Esta é a última parcela: paga, a série acaba.</>
           ) : (
@@ -334,11 +334,11 @@ export function FormularioDespesaPlanejada({
         </p>
       )}
 
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-3 text-xs text-auxiliar">
         O dia do prazo não conta como dia de trabalho: o que se ganha nele pode chegar depois do pagamento.
       </p>
 
-      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-negativo">{erro}</p>}
 
       <div className="mt-4 flex gap-2">
         <button
@@ -351,7 +351,7 @@ export function FormularioDespesaPlanejada({
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

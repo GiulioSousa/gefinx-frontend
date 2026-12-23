@@ -39,22 +39,22 @@ export function FormularioCategoria({ categoriaInicial, aoSalvar, aoCancelar }: 
     <form onSubmit={aoSubmeter} className={`rounded-lg p-4 ${VIDRO}`}>
       <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Nome</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Nome</label>
           <input
             value={nome}
             onChange={(evento) => setNome(evento.target.value)}
             required
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
             placeholder="Ex: Educação"
           />
           <ErroDeCampo mensagem={errosPorCampo.nome} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Tipo</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Tipo</label>
           <select
             value={tipo}
             onChange={(evento) => setTipo(evento.target.value as TipoCategoria)}
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none"
           >
             <option value="DESPESA">Despesa</option>
             <option value="RECEITA">Receita</option>
@@ -62,7 +62,7 @@ export function FormularioCategoria({ categoriaInicial, aoSalvar, aoCancelar }: 
         </div>
       </div>
 
-      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-negativo">{erro}</p>}
 
       <div className="mt-4 flex gap-2">
         <button
@@ -75,7 +75,7 @@ export function FormularioCategoria({ categoriaInicial, aoSalvar, aoCancelar }: 
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

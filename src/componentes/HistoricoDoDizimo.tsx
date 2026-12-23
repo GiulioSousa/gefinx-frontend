@@ -39,7 +39,7 @@ export function HistoricoDoDizimo({ desde }: { desde: string }) {
   }, [])
 
   if (erro) {
-    return <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>
+    return <p className="text-sm text-negativo">{erro}</p>
   }
 
   const meses = (historico ?? []).filter(
@@ -55,25 +55,25 @@ export function HistoricoDoDizimo({ desde }: { desde: string }) {
   return (
     <section aria-labelledby="titulo-dizimo" className={`space-y-3 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div>
-        <h2 id="titulo-dizimo" className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <h2 id="titulo-dizimo" className="text-base font-semibold text-titulo">
           Dízimo mês a mês
         </h2>
         <p className={`text-sm ${NEUTRO}`}>
           No período: {formatarMoeda(devido)} de dízimo, {formatarMoeda(pago)} pagos.
         </p>
       </div>
-      <ul className="divide-y divide-slate-900/10 text-sm dark:divide-white/10">
+      <ul className="divide-y divide-linha-no-vidro text-sm">
         {[...meses].reverse().map((item) => (
           <li key={item.mes} className="flex items-start justify-between gap-3 py-2">
             <div className="min-w-0">
-              <p className="font-medium text-slate-900 dark:text-slate-100">{comMaiuscula(mesPorExtenso(item.mes))}</p>
+              <p className="font-medium text-titulo">{comMaiuscula(mesPorExtenso(item.mes))}</p>
               <p className={`text-xs ${NEUTRO}`}>
                 Devido {formatarMoeda(item.devido)}
                 {item.anterior > 0 && <> + {formatarMoeda(item.anterior)} de antes</>}
               </p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="text-slate-900 tabular-nums dark:text-slate-100">Pago {formatarMoeda(item.pago)}</p>
+              <p className="text-titulo tabular-nums">Pago {formatarMoeda(item.pago)}</p>
               <Situacao item={item} />
             </div>
           </li>

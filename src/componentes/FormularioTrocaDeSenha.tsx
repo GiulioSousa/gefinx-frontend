@@ -4,9 +4,9 @@ import { ErroDeFormulario } from '../api/erros'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
-const ROTULO = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300'
+const ROTULO = 'mb-1 block text-sm font-medium text-rotulo'
 
 /**
  * A política da nova senha é conferida no servidor, e os erros voltam por campo. Aqui só se
@@ -49,7 +49,7 @@ export function FormularioTrocaDeSenha({ aoFechar }: { aoFechar: () => void }) {
   if (trocada) {
     return (
       <div>
-        <p className="text-sm text-slate-700 dark:text-slate-300">
+        <p className="text-sm text-rotulo">
           Senha alterada. Os outros aparelhos saíram da conta e vão pedir a senha nova; neste, você continua
           conectado.
         </p>
@@ -100,7 +100,7 @@ export function FormularioTrocaDeSenha({ aoFechar }: { aoFechar: () => void }) {
           className={CAMPO}
         />
         <ErroDeCampo mensagem={errosPorCampo.novaSenha} />
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs text-auxiliar">
           No mínimo 10 caracteres. Uma frase longa protege mais que símbolos e números.
         </p>
       </div>
@@ -121,11 +121,11 @@ export function FormularioTrocaDeSenha({ aoFechar }: { aoFechar: () => void }) {
         <ErroDeCampo mensagem={errosPorCampo.confirmacao} />
       </div>
 
-      <p className="text-xs text-slate-500 dark:text-slate-400">
+      <p className="text-xs text-auxiliar">
         Ao alterar, os outros aparelhos saem da conta.
       </p>
 
-      {erro && !temErroDeCampo && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="text-sm text-negativo">{erro}</p>}
 
       <div className="flex gap-2">
         <button
@@ -138,7 +138,7 @@ export function FormularioTrocaDeSenha({ aoFechar }: { aoFechar: () => void }) {
         <button
           type="button"
           onClick={aoFechar}
-          className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

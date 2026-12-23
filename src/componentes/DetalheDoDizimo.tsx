@@ -37,18 +37,18 @@ export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: D
       </dl>
 
       <section aria-labelledby="titulo-fracoes" className="space-y-2">
-        <h3 id="titulo-fracoes" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <h3 id="titulo-fracoes" className="text-sm font-medium text-rotulo">
           Frações pagas
         </h3>
         {dizimo.pagamentos.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">Nenhuma fração paga neste mês.</p>
+          <p className="text-sm text-auxiliar">Nenhuma fração paga neste mês.</p>
         ) : (
-          <ul className="divide-y divide-slate-900/10 text-sm dark:divide-white/10">
+          <ul className="divide-y divide-linha-no-vidro text-sm">
             {dizimo.pagamentos.map((fracao) => (
               <li key={fracao.transacaoId} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
-                  <span className="block font-medium text-slate-900 dark:text-slate-100">{formatarMoeda(fracao.valor)}</span>
-                  <span className="block truncate text-slate-500 dark:text-slate-400">
+                  <span className="block font-medium text-titulo">{formatarMoeda(fracao.valor)}</span>
+                  <span className="block truncate text-auxiliar">
                     {formatarDia(fracao.data)}
                     {fracao.conta && <> · {fracao.conta}</>}
                     {fracao.categoria && <> · {fracao.categoria}</>}
@@ -57,7 +57,7 @@ export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: D
                 <button
                   type="button"
                   onClick={() => aoDesfazer(fracao)}
-                  className="shrink-0 rounded-md px-2 py-1 text-sm text-red-600 hover:bg-red-600/10 dark:text-red-400"
+                  className="shrink-0 rounded-md px-2 py-1 text-sm text-negativo hover:bg-red-600/10"
                 >
                   Desfazer
                 </button>
@@ -79,7 +79,7 @@ export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: D
         <button
           type="button"
           onClick={aoConfigurar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Configurar
         </button>
@@ -89,7 +89,7 @@ export function DetalheDoDizimo({ dizimo, aoPagar, aoDesfazer, aoConfigurar }: D
 }
 
 function Linha({ rotulo, valor, destaque = false }: { rotulo: string; valor: number; destaque?: boolean }) {
-  const classe = destaque ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'
+  const classe = destaque ? 'font-semibold text-titulo' : 'text-neutro'
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className={classe}>{rotulo}</dt>

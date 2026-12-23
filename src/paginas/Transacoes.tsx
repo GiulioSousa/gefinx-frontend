@@ -220,7 +220,7 @@ export function Transacoes() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Transações</h1>
+        <h1 className="text-xl font-semibold text-titulo">Transações</h1>
 
         <div className="flex items-center gap-1">
           {/* As categorias moram aqui, e não numa aba: são o cadastro de que as transações
@@ -228,7 +228,7 @@ export function Transacoes() {
               Planejamento — só o ícone de etiqueta não diria para onde leva. */}
           <Link
             to="/transacoes/categorias"
-            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex items-center gap-2 rounded-md p-2 text-sm font-medium text-neutro hover:bg-realce"
           >
             <svg
               className="h-5 w-5"
@@ -258,9 +258,9 @@ export function Transacoes() {
             aria-label={rotuloDoFiltro}
             className={`relative rounded-md p-2 ${
               temFiltro
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-slate-600 dark:text-slate-300'
-            } hover:bg-slate-100 dark:hover:bg-slate-800`}
+                ? 'text-marca'
+                : 'text-neutro'
+            } hover:bg-realce`}
           >
             <svg
               className="h-5 w-5"
@@ -292,12 +292,12 @@ export function Transacoes() {
         descricaoForaDosAtalhos={descreverIntervalo(filtro.dataInicio, filtro.dataFim)}
       />
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {carregando ? (
-        <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
+        <p className="text-auxiliar">Carregando...</p>
       ) : transacoes.length === 0 ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-auxiliar">
           {temFiltro
             ? 'Nenhuma transação encontrada para esses filtros.'
             : temPeriodo
@@ -316,7 +316,7 @@ export function Transacoes() {
             Editar e Excluir não ficam à vista em nenhuma das duas: tocar na transação abre o
             menu com eles, ancorado nela.
           */}
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800 sm:hidden">
+          <ul className="divide-y divide-linha sm:hidden">
             {transacoes.map((transacao) => (
               <li key={transacao.id}>
                 {/* O cartão inteiro é o botão, e por isso só leva `span`: parágrafo e `div`
@@ -329,7 +329,7 @@ export function Transacoes() {
                   className={`${LINHA_TOCAVEL} block w-full p-4 text-left`}
                 >
                   <span className="flex items-start justify-between gap-3">
-                    <span className="font-medium text-slate-900 dark:text-slate-100">{transacao.descricao}</span>
+                    <span className="font-medium text-titulo">{transacao.descricao}</span>
                     <ValorDaTransacao
                       tipo={transacao.tipo}
                       valor={transacao.valor}
@@ -337,14 +337,14 @@ export function Transacoes() {
                     />
                   </span>
 
-                  <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                  <span className="mt-1 block text-sm text-auxiliar">
                     {transacao.nomeCategoria ?? '—'} ·{' '}
                     {transacao.nomeContaDestino
                       ? `${transacao.nomeConta} → ${transacao.nomeContaDestino}`
                       : transacao.nomeConta}
                   </span>
 
-                  <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                  <span className="mt-1 block text-sm text-auxiliar">
                     {formatarData(transacao.dataTransacao)}
                   </span>
                 </button>
@@ -353,7 +353,7 @@ export function Transacoes() {
           </ul>
 
           <table className="hidden w-full text-left text-sm sm:table">
-            <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
+            <thead className="bg-slate-50 dark:bg-slate-800/50 text-auxiliar">
               <tr>
                 <th className="rounded-tl-lg px-4 py-2 font-medium">Descrição</th>
                 <th className="px-4 py-2 font-medium">Categoria</th>
@@ -362,7 +362,7 @@ export function Transacoes() {
                 <th className="rounded-tr-lg px-4 py-2 text-right font-medium">Valor</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-linha">
               {transacoes.map((transacao) => (
                 // Ver Contas.tsx: a linha abre o menu, e a descrição é o botão que o teclado
                 // e o leitor de tela alcançam.
@@ -372,7 +372,7 @@ export function Transacoes() {
                   data-aberta={menu?.transacao.id === transacao.id ? '' : undefined}
                   className={LINHA_TOCAVEL}
                 >
-                  <td className="px-4 py-2 text-slate-900 dark:text-slate-100">
+                  <td className="px-4 py-2 text-titulo">
                     <button
                       type="button"
                       aria-haspopup="true"
@@ -382,13 +382,13 @@ export function Transacoes() {
                       {transacao.descricao}
                     </button>
                   </td>
-                  <td className="px-4 py-2 text-slate-500 dark:text-slate-400">{transacao.nomeCategoria ?? '—'}</td>
-                  <td className="px-4 py-2 text-slate-500 dark:text-slate-400">
+                  <td className="px-4 py-2 text-auxiliar">{transacao.nomeCategoria ?? '—'}</td>
+                  <td className="px-4 py-2 text-auxiliar">
                     {transacao.nomeContaDestino
                       ? `${transacao.nomeConta} → ${transacao.nomeContaDestino}`
                       : transacao.nomeConta}
                   </td>
-                  <td className="px-4 py-2 text-slate-500 dark:text-slate-400">{formatarData(transacao.dataTransacao)}</td>
+                  <td className="px-4 py-2 text-auxiliar">{formatarData(transacao.dataTransacao)}</td>
                   <td className="px-4 py-2 text-right">
                     <ValorDaTransacao tipo={transacao.tipo} valor={transacao.valor} />
                   </td>
@@ -398,24 +398,24 @@ export function Transacoes() {
           </table>
 
           <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 px-4 py-3">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-auxiliar">
               {primeiroDaPagina}–{ultimoDaPagina} de {totalItens}
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setPagina(pagina - 1)}
                 disabled={pagina === 0}
-                className="rounded-md border border-slate-300 dark:border-slate-700 px-3 py-1 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-contorno px-3 py-1 text-sm font-medium text-rotulo hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Anterior
               </button>
-              <span className="text-sm text-slate-500 dark:text-slate-400">
+              <span className="text-sm text-auxiliar">
                 {pagina + 1} de {totalPaginas}
               </span>
               <button
                 onClick={() => setPagina(pagina + 1)}
                 disabled={pagina + 1 >= totalPaginas}
-                className="rounded-md border border-slate-300 dark:border-slate-700 px-3 py-1 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-contorno px-3 py-1 text-sm font-medium text-rotulo hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Próxima
               </button>

@@ -80,7 +80,7 @@ export function Contas() {
   }
 
   if (carregando) {
-    return <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
+    return <p className="text-auxiliar">Carregando...</p>
   }
 
   const total = contas.reduce((soma, conta) => soma + conta.saldo, 0)
@@ -93,7 +93,7 @@ export function Contas() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100">Contas</h1>
+        <h1 className="text-xl font-semibold text-titulo">Contas</h1>
         {!mostrarFormulario && (
           <button
             onClick={abrirNovoFormulario}
@@ -104,7 +104,7 @@ export function Contas() {
         )}
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {mostrarFormulario && (
         <FormularioConta
@@ -118,17 +118,17 @@ export function Contas() {
       )}
 
       {contas.length === 0 ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400">Nenhuma conta cadastrada.</p>
+        <p className="text-sm text-auxiliar">Nenhuma conta cadastrada.</p>
       ) : (
         <div className={`overflow-x-auto rounded-lg ${VIDRO}`}>
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
+            <thead className="bg-slate-50 dark:bg-slate-800/50 text-auxiliar">
               <tr>
                 <th className="px-4 py-2 font-medium">Conta</th>
                 <th className="px-4 py-2 text-right font-medium">Saldo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-linha">
               {contas.map((conta) => (
                 // A linha inteira abre o menu de Renomear e Excluir. Uma linha de tabela não
                 // pode ser botão, e por isso o nome é: é ele que o teclado e o leitor de tela
@@ -139,7 +139,7 @@ export function Contas() {
                   data-aberta={menu?.conta.id === conta.id ? '' : undefined}
                   className={LINHA_TOCAVEL}
                 >
-                  <td className="px-4 py-2 text-slate-900 dark:text-slate-100">
+                  <td className="px-4 py-2 text-titulo">
                     <button
                       type="button"
                       aria-haspopup="true"
@@ -151,7 +151,7 @@ export function Contas() {
                   </td>
                   <td
                     className={`px-4 py-2 text-right font-medium ${
-                      conta.saldo >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'
+                      conta.saldo >= 0 ? 'text-titulo' : 'text-negativo'
                     }`}
                   >
                     {formatarMoeda(conta.saldo)}
@@ -161,8 +161,8 @@ export function Contas() {
             </tbody>
             <tfoot className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
               <tr>
-                <td className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">Consolidado</td>
-                <td className={`px-4 py-2 text-right font-semibold ${total >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'}`}>
+                <td className="px-4 py-2 text-sm font-medium text-rotulo">Consolidado</td>
+                <td className={`px-4 py-2 text-right font-semibold ${total >= 0 ? 'text-titulo' : 'text-negativo'}`}>
                   {formatarMoeda(total)}
                 </td>
               </tr>

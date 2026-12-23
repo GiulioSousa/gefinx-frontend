@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Categoria, Conta, FiltroTransacoes } from '../tipos'
 
-const ENTRADA = 'mt-1 w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+const ENTRADA = 'mt-1 w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 interface FiltroDeTransacoesProps {
   filtro: FiltroTransacoes
@@ -34,7 +34,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
       }}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm text-slate-600 dark:text-slate-300">
+        <label className="text-sm text-neutro">
           De
           <input
             type="date"
@@ -43,7 +43,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
             className={ENTRADA}
           />
         </label>
-        <label className="text-sm text-slate-600 dark:text-slate-300">
+        <label className="text-sm text-neutro">
           Até
           <input
             type="date"
@@ -52,7 +52,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
             className={ENTRADA}
           />
         </label>
-        <label className="text-sm text-slate-600 dark:text-slate-300">
+        <label className="text-sm text-neutro">
           Tipo
           <select
             value={rascunho.tipo ?? ''}
@@ -65,7 +65,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
             <option value="TRANSFERENCIA">Transferência</option>
           </select>
         </label>
-        <label className="text-sm text-slate-600 dark:text-slate-300">
+        <label className="text-sm text-neutro">
           Conta
           <select
             value={rascunho.contaId ?? ''}
@@ -82,7 +82,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
             ))}
           </select>
         </label>
-        <label className="text-sm text-slate-600 dark:text-slate-300 sm:col-span-2">
+        <label className="text-sm text-neutro sm:col-span-2">
           Categoria
           <select
             value={rascunho.categoriaId ?? ''}
@@ -111,7 +111,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

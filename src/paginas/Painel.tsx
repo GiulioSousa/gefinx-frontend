@@ -205,11 +205,11 @@ export function Painel() {
   }
 
   if (erro) {
-    return <p className="text-red-600 dark:text-red-400">{erro}</p>
+    return <p className="text-negativo">{erro}</p>
   }
 
   if (carregando || (movimentacao === null && !erroDaMovimentacao)) {
-    return <p className="text-slate-500 dark:text-slate-400">Carregando...</p>
+    return <p className="text-auxiliar">Carregando...</p>
   }
 
   // Os números na tela são de um período, e o seletor já mostra outro: continuam visíveis,
@@ -230,14 +230,14 @@ export function Painel() {
       {/* Tudo o que o seletor alcança mora dentro desta seção, e nada que ele não alcance. */}
       <section aria-labelledby="titulo-movimentacao" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h2 id="titulo-movimentacao" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h2 id="titulo-movimentacao" className="text-lg font-semibold text-titulo">
             Movimentação
           </h2>
           <SeletorDePeriodo periodo={periodo} aoMudar={escolherPeriodo} />
         </div>
 
         {erroDaMovimentacao ? (
-          <p className="text-sm text-red-600 dark:text-red-400">{erroDaMovimentacao}</p>
+          <p className="text-sm text-negativo">{erroDaMovimentacao}</p>
         ) : (
           movimentacao && (
             <div aria-busy={atualizando} className={`space-y-4 transition-opacity ${atualizando ? 'opacity-60' : ''}`}>
@@ -258,7 +258,7 @@ export function Painel() {
                 <Indicador
                   rotulo="Despesas"
                   valor={movimentacao.totais.totalDespesas}
-                  classeDoValor="text-red-600 dark:text-red-400"
+                  classeDoValor="text-negativo"
                   fatia={fatia(movimentacao.totais.totalDespesas, movimentacao.totais)}
                   classeDaBarra={COR_DESPESA}
                 />
@@ -266,7 +266,7 @@ export function Painel() {
                   rotulo="Resultado"
                   valor={resultado}
                   classeDoValor={
-                    resultado >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'
+                    resultado >= 0 ? 'text-titulo' : 'text-negativo'
                   }
                   className="col-span-2 lg:col-span-1"
                 />
@@ -316,25 +316,25 @@ function CartaoDoSaldo({ saldo, contas }: { saldo: Saldo | null; contas: Conta[]
 
   return (
     <div className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
-      <p className="text-sm text-slate-500 dark:text-slate-400">Saldo</p>
+      <p className="text-sm text-auxiliar">Saldo</p>
       <p
         className={`mt-1 text-3xl font-semibold tabular-nums sm:text-4xl ${
-          total >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'
+          total >= 0 ? 'text-titulo' : 'text-negativo'
         }`}
       >
         {formatarMoeda(total)}
       </p>
 
       {contas.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Nenhuma conta cadastrada.</p>
+        <p className="mt-4 text-sm text-auxiliar">Nenhuma conta cadastrada.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-slate-900/10 border-t border-slate-900/10 dark:divide-white/10 dark:border-white/10">
+        <ul className="mt-4 divide-y divide-linha-no-vidro border-t border-slate-900/10 dark:border-white/10">
           {contas.map((conta) => (
             <li key={conta.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0 wrap-break-word text-slate-600 dark:text-slate-300">{conta.nome}</span>
+              <span className="min-w-0 wrap-break-word text-neutro">{conta.nome}</span>
               <span
                 className={`shrink-0 font-semibold tabular-nums ${
-                  conta.saldo >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'
+                  conta.saldo >= 0 ? 'text-titulo' : 'text-negativo'
                 }`}
               >
                 {formatarMoeda(conta.saldo)}
@@ -370,19 +370,19 @@ function ResumoDoRelatorio({ meses }: { meses: MesDoRelatorio[] | null }) {
   return (
     <section aria-labelledby="titulo-resumo" className={`flex flex-col rounded-lg p-4 sm:p-5 ${VIDRO}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="titulo-resumo" className="text-sm text-slate-500 dark:text-slate-400">
+        <h2 id="titulo-resumo" className="text-sm text-auxiliar">
           Resumo do relatório
         </h2>
         <Link
           to="/relatorios"
-          className="rounded-md text-sm font-medium text-emerald-700 hover:underline focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-400"
+          className="rounded-md text-sm font-medium text-marca hover:underline focus-visible:outline-2 focus-visible:outline-emerald-500"
         >
           Ver o relatório
         </Link>
       </div>
 
       <table className="mt-3 w-full text-left text-sm tabular-nums">
-        <thead className="text-xs text-slate-500 dark:text-slate-400">
+        <thead className="text-xs text-auxiliar">
           <tr>
             <th className="py-1 pr-2 font-medium">Mês</th>
             <th className="hidden px-2 py-1 text-right font-medium sm:table-cell">Receitas</th>
@@ -391,24 +391,24 @@ function ResumoDoRelatorio({ meses }: { meses: MesDoRelatorio[] | null }) {
             <th className="py-1 pl-2 text-right font-medium">Saldo ao fim</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-900/10 dark:divide-white/10">
+        <tbody className="divide-y divide-linha-no-vidro">
           {recentes.map((mes, indice) => (
             <tr key={mes.mes} className={indice === 0 ? 'font-medium' : ''}>
-              <td className="py-2 pr-2 whitespace-nowrap text-slate-600 dark:text-slate-300">{mesDaTabela(mes.mes)}</td>
+              <td className="py-2 pr-2 whitespace-nowrap text-neutro">{mesDaTabela(mes.mes)}</td>
               <td className="hidden px-2 py-2 text-right text-emerald-600 sm:table-cell dark:text-emerald-400">
                 {formatarMoeda(mes.receitas)}
               </td>
-              <td className="hidden px-2 py-2 text-right text-red-600 sm:table-cell dark:text-red-400">
+              <td className="hidden px-2 py-2 text-right text-negativo sm:table-cell">
                 {formatarMoeda(mes.despesas)}
               </td>
               <td
                 className={`px-2 py-2 text-right font-semibold ${
-                  mes.resultado >= 0 ? 'text-slate-900 dark:text-slate-100' : 'text-red-600 dark:text-red-400'
+                  mes.resultado >= 0 ? 'text-titulo' : 'text-negativo'
                 }`}
               >
                 {formatarMoeda(mes.resultado)}
               </td>
-              <td className="py-2 pl-2 text-right text-slate-900 dark:text-slate-100">{formatarMoeda(mes.saldoAoFim)}</td>
+              <td className="py-2 pl-2 text-right text-titulo">{formatarMoeda(mes.saldoAoFim)}</td>
             </tr>
           ))}
         </tbody>
@@ -435,10 +435,10 @@ function Indicador({
 }) {
   return (
     <div className={`rounded-lg p-3 sm:p-5 ${VIDRO} ${className}`}>
-      <p className="text-sm text-slate-500 dark:text-slate-400">{rotulo}</p>
+      <p className="text-sm text-auxiliar">{rotulo}</p>
       <p className={`mt-1 text-lg font-semibold tabular-nums sm:text-2xl ${classeDoValor}`}>{formatarMoeda(valor)}</p>
       {fatia !== undefined && (
-        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
+        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-trilho">
           <div className={`h-full rounded-full ${classeDaBarra}`} style={{ width: `${fatia}%` }} />
         </div>
       )}
@@ -459,12 +459,12 @@ function GastosPorCategoria({ gastos, mes }: { gastos: TotalDaCategoria[]; mes: 
 
   return (
     <section aria-labelledby="titulo-gastos" className={`space-y-3 rounded-lg p-4 sm:p-5 ${VIDRO}`}>
-      <h3 id="titulo-gastos" className="text-sm text-slate-500 dark:text-slate-400">
+      <h3 id="titulo-gastos" className="text-sm text-auxiliar">
         Gastos por categoria · <span className="whitespace-nowrap">{mesPorExtenso(mes)}</span>
       </h3>
 
       {visiveis.length === 0 ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400">Nenhuma despesa neste mês.</p>
+        <p className="text-sm text-auxiliar">Nenhuma despesa neste mês.</p>
       ) : (
         <ul className="space-y-2.5">
           {visiveis.map((item) => {
@@ -472,13 +472,13 @@ function GastosPorCategoria({ gastos, mes }: { gastos: TotalDaCategoria[]; mes: 
             return (
               <li key={item.categoriaId} className="space-y-1">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate text-slate-700 dark:text-slate-300">{item.nome}</span>
+                  <span className="min-w-0 truncate text-rotulo">{item.nome}</span>
                   <span className="shrink-0 tabular-nums">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">{formatarMoeda(item.total)}</span>
-                    <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">{Math.round(parte)}%</span>
+                    <span className="font-semibold text-titulo">{formatarMoeda(item.total)}</span>
+                    <span className="ml-2 text-xs text-auxiliar">{Math.round(parte)}%</span>
                   </span>
                 </div>
-                <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-900/10 dark:bg-white/10">
+                <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-trilho">
                   <div className={`h-full rounded-full ${COR_DESPESA}`} style={{ width: `${parte}%` }} />
                 </div>
               </li>
@@ -498,20 +498,20 @@ function GastosPorCategoria({ gastos, mes }: { gastos: TotalDaCategoria[]; mes: 
 function UltimasTransacoes({ transacoes }: { transacoes: Transacao[] }) {
   return (
     <section aria-labelledby="titulo-ultimas" className={`rounded-lg ${VIDRO}`}>
-      <h3 id="titulo-ultimas" className="px-4 pt-4 text-sm text-slate-500 dark:text-slate-400 sm:px-5 sm:pt-5">
+      <h3 id="titulo-ultimas" className="px-4 pt-4 text-sm text-auxiliar sm:px-5 sm:pt-5">
         Últimas transações
       </h3>
 
       {transacoes.length === 0 ? (
-        <p className="p-4 text-sm text-slate-500 dark:text-slate-400 sm:p-5">Nenhuma transação neste período.</p>
+        <p className="p-4 text-sm text-auxiliar sm:p-5">Nenhuma transação neste período.</p>
       ) : (
         <>
-          <ul className="mt-2 divide-y divide-slate-900/10 dark:divide-white/10 sm:hidden">
+          <ul className="mt-2 divide-y divide-linha-no-vidro sm:hidden">
             {transacoes.map((transacao) => (
               <li key={transacao.id} className="flex items-start justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-slate-900 dark:text-slate-100">{transacao.descricao}</p>
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  <p className="truncate font-medium text-titulo">{transacao.descricao}</p>
+                  <p className="mt-1 text-sm text-auxiliar">
                     {transacao.nomeCategoria ??
                       (transacao.nomeContaDestino
                         ? `${transacao.nomeConta} → ${transacao.nomeContaDestino}`
@@ -525,7 +525,7 @@ function UltimasTransacoes({ transacoes }: { transacoes: Transacao[] }) {
           </ul>
 
           <table className="mt-2 hidden w-full text-left text-sm sm:table">
-            <thead className={`text-slate-500 dark:text-slate-400 ${SUPERFICIE}`}>
+            <thead className={`text-auxiliar ${SUPERFICIE}`}>
               <tr>
                 <th className="px-5 py-2 font-medium">Descrição</th>
                 <th className="px-5 py-2 font-medium">Categoria</th>
@@ -533,17 +533,17 @@ function UltimasTransacoes({ transacoes }: { transacoes: Transacao[] }) {
                 <th className="px-5 py-2 text-right font-medium">Valor</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-900/10 dark:divide-white/10">
+            <tbody className="divide-y divide-linha-no-vidro">
               {transacoes.map((transacao) => (
                 <tr key={transacao.id}>
-                  <td className="px-5 py-2 text-slate-900 dark:text-slate-100">{transacao.descricao}</td>
-                  <td className="px-5 py-2 text-slate-500 dark:text-slate-400">
+                  <td className="px-5 py-2 text-titulo">{transacao.descricao}</td>
+                  <td className="px-5 py-2 text-auxiliar">
                     {transacao.nomeCategoria ??
                       (transacao.nomeContaDestino
                         ? `${transacao.nomeConta} → ${transacao.nomeContaDestino}`
                         : '—')}
                   </td>
-                  <td className="px-5 py-2 text-slate-500 dark:text-slate-400">{formatarData(transacao.dataTransacao)}</td>
+                  <td className="px-5 py-2 text-auxiliar">{formatarData(transacao.dataTransacao)}</td>
                   <td className="px-5 py-2 text-right">
                     <ValorDaTransacao tipo={transacao.tipo} valor={transacao.valor} />
                   </td>

@@ -5,15 +5,15 @@ import { ErroDeFormulario, extrairMensagemErro } from '../api/erros'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
-const ROTULO = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300'
+const ROTULO = 'mb-1 block text-sm font-medium text-rotulo'
 
 const BOTAO_PEQUENO =
-  'shrink-0 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
+  'shrink-0 rounded-md border border-contorno px-2.5 py-1 text-xs font-medium text-neutro hover:bg-realce disabled:opacity-60'
 
 const SETA =
-  'rounded-md p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40 dark:text-slate-300 dark:hover:bg-slate-800'
+  'rounded-md p-1.5 text-neutro hover:bg-realce disabled:opacity-40'
 
 /** Os mesmos limites do servidor. */
 const PRIMEIRO_ANO = 2000
@@ -131,7 +131,7 @@ export function CalendarioDoPlanejamento({ hoje, aoMudar, aoFechar }: Calendario
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <span className="min-w-12 text-center text-sm font-semibold text-slate-900 dark:text-slate-100" aria-live="polite">
+        <span className="min-w-12 text-center text-sm font-semibold text-titulo" aria-live="polite">
           {ano}
         </span>
         <button
@@ -147,17 +147,17 @@ export function CalendarioDoPlanejamento({ hoje, aoMudar, aoFechar }: Calendario
         </button>
       </div>
 
-      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-negativo">{erro}</p>}
 
       {!calendario ? (
-        !erro && <p className="text-sm text-slate-500 dark:text-slate-400">Carregando...</p>
+        !erro && <p className="text-sm text-auxiliar">Carregando...</p>
       ) : (
         <>
           <section aria-labelledby="titulo-feriados" className="space-y-2">
-            <h3 id="titulo-feriados" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 id="titulo-feriados" className="text-sm font-semibold text-titulo">
               Feriados nacionais
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-auxiliar">
               Não contam como dia de trabalho na meta. Ignore os dias em que você vai trabalhar.
             </p>
             <ul className="divide-y divide-slate-900/5 dark:divide-white/5">
@@ -174,19 +174,19 @@ export function CalendarioDoPlanejamento({ hoje, aoMudar, aoFechar }: Calendario
           </section>
 
           <section aria-labelledby="titulo-dias-sem-trabalho" className="space-y-2">
-            <h3 id="titulo-dias-sem-trabalho" className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 id="titulo-dias-sem-trabalho" className="text-sm font-semibold text-titulo">
               Dias sem trabalho
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-auxiliar">
               Feriado da cidade, folga, férias: os dias de trabalho dentro deles saem da meta.
             </p>
             {calendario.periodos.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Nenhum em {ano}.</p>
+              <p className="text-sm text-auxiliar">Nenhum em {ano}.</p>
             ) : (
               <ul className="divide-y divide-slate-900/5 dark:divide-white/5">
                 {calendario.periodos.map((periodo) => (
                   <li key={periodo.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-sm text-slate-900 dark:text-slate-100">{descreverPeriodo(periodo)}</span>
+                    <span className="text-sm text-titulo">{descreverPeriodo(periodo)}</span>
                     <button
                       type="button"
                       onClick={() => excluirPeriodo(periodo)}
@@ -208,7 +208,7 @@ export function CalendarioDoPlanejamento({ hoje, aoMudar, aoFechar }: Calendario
       <button
         type="button"
         onClick={aoFechar}
-        className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
       >
         Fechar
       </button>
@@ -237,17 +237,17 @@ function LinhaDoFeriado({
   return (
     <li className={`flex items-center justify-between gap-3 py-2 ${passou ? 'opacity-60' : ''}`}>
       <div className="min-w-0">
-        <p className="text-sm text-slate-900 dark:text-slate-100">
-          <span className="text-slate-500 dark:text-slate-400">{formatarDia(feriado.data)}</span> · {feriado.nome}
+        <p className="text-sm text-titulo">
+          <span className="text-auxiliar">{formatarDia(feriado.data)}</span> · {feriado.nome}
         </p>
         {feriado.ignorado && !semEfeito && (
-          <p className="text-xs text-emerald-700 dark:text-emerald-400">Ignorado: conta como dia de trabalho</p>
+          <p className="text-xs text-marca">Ignorado: conta como dia de trabalho</p>
         )}
       </div>
       {domingo ? (
-        <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">cai no domingo</span>
+        <span className="shrink-0 text-xs text-auxiliar">cai no domingo</span>
       ) : passou ? (
-        <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">já passou</span>
+        <span className="shrink-0 text-xs text-auxiliar">já passou</span>
       ) : (
         <button
           type="button"
@@ -317,7 +317,7 @@ function FormularioDePeriodo({ aoAdicionar }: { aoAdicionar: () => void }) {
         </div>
         <div>
           <label htmlFor="periodo-fim" className={ROTULO}>
-            Até <span className="font-normal text-slate-500 dark:text-slate-400">(opcional)</span>
+            Até <span className="font-normal text-auxiliar">(opcional)</span>
           </label>
           <input
             id="periodo-fim"
@@ -332,7 +332,7 @@ function FormularioDePeriodo({ aoAdicionar }: { aoAdicionar: () => void }) {
       </div>
       <div>
         <label htmlFor="periodo-descricao" className={ROTULO}>
-          Descrição <span className="font-normal text-slate-500 dark:text-slate-400">(opcional)</span>
+          Descrição <span className="font-normal text-auxiliar">(opcional)</span>
         </label>
         <input
           id="periodo-descricao"
@@ -345,7 +345,7 @@ function FormularioDePeriodo({ aoAdicionar }: { aoAdicionar: () => void }) {
         <ErroDeCampo mensagem={errosPorCampo.descricao} />
       </div>
 
-      {erro && !temErroDeCampo && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="text-sm text-negativo">{erro}</p>}
 
       <button
         type="submit"

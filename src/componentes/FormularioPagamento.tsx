@@ -6,7 +6,7 @@ import { CampoDeValor } from './CampoDeValor'
 import { ErroDeCampo } from './ErroDeCampo'
 
 const CAMPO =
-  'w-full rounded-md border border-slate-300 dark:border-slate-700 dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
+  'w-full rounded-md border border-contorno dark:bg-slate-800 px-3 py-2 text-sm dark:text-slate-100 focus:border-emerald-500 focus:outline-none'
 
 interface FormularioPagamentoProps {
   despesa: Pick<DespesaPlanejada, 'descricao' | 'valor' | 'parcela' | 'totalDeParcelas'>
@@ -78,7 +78,7 @@ export function FormularioPagamento({
     <form onSubmit={aoSubmeter}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Descrição</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Descrição</label>
           <input
             value={descricao}
             onChange={(evento) => setDescricao(evento.target.value)}
@@ -90,13 +90,13 @@ export function FormularioPagamento({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Valor pago</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Valor pago</label>
           <CampoDeValor centavos={centavos} aoMudar={setCentavos} required className={CAMPO} />
           <ErroDeCampo mensagem={errosPorCampo.valor} />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Data</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Data</label>
           <input
             type="date"
             value={dataTransacao}
@@ -109,7 +109,7 @@ export function FormularioPagamento({
 
         {/* O foco começa aqui, e não na descrição: ela já vem certa, e a categoria é o que falta. */}
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Categoria</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Categoria</label>
           <select
             value={categoriaId}
             onChange={(evento) => setCategoriaId(Number(evento.target.value))}
@@ -130,7 +130,7 @@ export function FormularioPagamento({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">Conta</label>
+          <label className="mb-1 block text-sm font-medium text-rotulo">Conta</label>
           <select value={contaId} onChange={(evento) => setContaId(Number(evento.target.value))} required className={CAMPO}>
             <option value="" disabled>
               Selecione...
@@ -145,7 +145,7 @@ export function FormularioPagamento({
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-3 text-xs text-auxiliar">
         {aviso ?? (
           <>
             O pagamento entra como despesa em Transações, e a despesa sai do planejamento. Para desfazer, exclua a
@@ -154,7 +154,7 @@ export function FormularioPagamento({
         )}
       </p>
 
-      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && !temErroDeCampo && <p className="mt-3 text-sm text-negativo">{erro}</p>}
 
       <div className="mt-4 flex gap-2">
         <button
@@ -167,7 +167,7 @@ export function FormularioPagamento({
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>

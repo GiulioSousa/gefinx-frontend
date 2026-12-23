@@ -51,12 +51,12 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
   return (
     <form onSubmit={aoSubmeter}>
       <fieldset>
-        <legend className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+        <legend className="mb-3 text-sm text-auxiliar">
           O gasto médio das categorias marcadas nos últimos 30 dias, por dia de trabalho, entra na meta diária. Pagamentos
           de despesas planejadas e gastos de contas fora do planejamento não contam.
         </legend>
         {categorias.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-neutro">
             Nenhuma categoria de despesa cadastrada. Crie as categorias em Transações.
           </p>
         ) : (
@@ -64,7 +64,7 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
             {categorias.map((categoria, indice) => (
               <label
                 key={categoria.id}
-                className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm text-slate-900 hover:bg-slate-900/5 dark:text-slate-100 dark:hover:bg-white/5"
+                className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 text-sm text-titulo hover:bg-slate-900/5 dark:hover:bg-white/5"
               >
                 <input
                   type="checkbox"
@@ -80,7 +80,7 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
         )}
       </fieldset>
 
-      {erro && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{erro}</p>}
+      {erro && <p className="mt-3 text-sm text-negativo">{erro}</p>}
 
       <div className="mt-4 flex gap-2">
         <button
@@ -93,7 +93,7 @@ export function EscolhaDeCategoriasDoCustoDiario({ categorias, aoSalvar, aoCance
         <button
           type="button"
           onClick={aoCancelar}
-          className="rounded-md border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="rounded-md border border-contorno px-4 py-2 text-sm text-neutro hover:bg-realce"
         >
           Cancelar
         </button>
