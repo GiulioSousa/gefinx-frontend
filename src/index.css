@@ -195,8 +195,8 @@ body::after {
       0 0 0 var(--fio-externo) var(--fio-claro-externo),
       0 2px 6px -1px rgb(15 23 43 / 0.22),
       0 18px 40px -14px rgb(15 23 43 / 0.45),
-      /* borda 3: 2px de escuro, dos quais a borda 2 cobre 1,5px */
-      inset 0 0 0 2px var(--fio-claro-interno),
+      /* borda 3: 3px de escuro, dos quais a borda 2 cobre 2,5px */
+      inset 0 0 0 3px var(--fio-claro-interno),
       inset 3px 4px 10px -5px rgb(255 255 255 / 0.95);
   }
 
@@ -283,9 +283,22 @@ body::after {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.5px;
+    padding: 2.5px;
     pointer-events: none;
-    background: rgb(255 255 255);
+    background-color: rgb(255 255 255);
+    background-image: linear-gradient(
+      45deg,
+      transparent 9%,
+      rgb(15 23 43 / 0.5) 20%,
+      transparent 31%,
+      transparent 39%,
+      rgb(15 23 43 / 0.5) 50%,
+      transparent 61%,
+      transparent 69%,
+      rgb(15 23 43 / 0.5) 80%,
+      transparent 91%
+    );
+    background-attachment: fixed;
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -312,7 +325,17 @@ body::after {
     lado a lado e não há quina para acender no corpo.
 
     No tema escuro esta borda vale para os três níveis: 1,5px no cartão, 1px no modal e nas
-    peças miúdas. O tema claro continua com o desenho antigo, de fio e aro.
+    peças miúdas.
+
+    No tema claro ela é o espelho disto: miolo **branco** com os feixes **escuros** por cima, nas
+    mesmas três posições da diagonal. O escuro acende a borda onde a luz cruza; o claro a
+    escurece, e o que o olho lê ali é sombra passando, não brilho — contra um miolo branco não há
+    para onde clarear. Os feixes do claro têm rampa de 11% para cada lado do centro, e não 3,5%
+    como os do escuro: o pico é o mesmo, mas ele alcança 64% da aresta em vez de 16%, que é o que
+    dá o aspecto difuso pedido pelo dono.
+
+    Vale só no cartão. O modal, as peças miúdas e as barras redefinem `background` na forma curta,
+    que zera a imagem de fundo, então ficam com o miolo branco chapado.
   */
   .dark .vidro-luz::after {
     inset: 0;
@@ -581,6 +604,7 @@ body::after {
     .dark .vidro-luz-forte::before {
       background: linear-gradient(135deg, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0.05) 18%, transparent 36%);
     }
+    .vidro-luz::after,
     .dark .vidro-luz::after,
     .dark .vidro-luz-forte::after,
     .dark .vidro-luz-miudo::after {
