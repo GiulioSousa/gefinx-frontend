@@ -237,6 +237,13 @@ html:has(dialog:modal) {
   de si — o que muda é o tom geral da tela de um canto ao outro. É a diferença para os halos
   verdes que saíram na Etapa 23, que eram manchas atrás de um cartão e liam como sombra colorida.
 
+  Sobre as manchas correm os feixes, em 45 graus. **No tema claro são três, a 20%, 50% e 80% da
+  diagonal — as mesmas posições que a borda do cartão sempre teve.** Até a Etapa 65 só havia o
+  do meio, e os outros dois faltavam; o campo é `position: fixed; inset: 0`, então eles já
+  pertencem à janela, sem precisar de `background-attachment`. No escuro continua havendo um
+  só: ali o feixe é quase invisível por desenho (alfa 0,035 contra 0,36 do claro), e três faixas
+  nessa força não somariam nada.
+
   A base escura é o `#070A1A` do kit da marca, que até aqui só pintava a splash do app instalado.
 
   O ruído existe contra o bandeamento: gradiente grande e de cromaticidade baixa faz degraus
@@ -264,7 +271,18 @@ body::before {
   background:
     linear-gradient(45deg, oklch(0.68 0.09 259 / 0.64) 0%, transparent 44%),
     linear-gradient(45deg, transparent 56%, oklch(0.67 0.08 234 / 0.54) 100%),
-    linear-gradient(45deg, transparent 44%, oklch(1 0 0 / 0.36) 50%, transparent 56%);
+    linear-gradient(
+      45deg,
+      transparent 14%,
+      oklch(1 0 0 / 0.36) 20%,
+      transparent 26%,
+      transparent 44%,
+      oklch(1 0 0 / 0.36) 50%,
+      transparent 56%,
+      transparent 74%,
+      oklch(1 0 0 / 0.36) 80%,
+      transparent 86%
+    );
 }
 
 .dark body::before {
