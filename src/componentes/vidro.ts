@@ -50,8 +50,8 @@ export const SUPERFICIE = 'bg-slate-900/[0.03] dark:bg-white/[0.03]'
 */
 export const VIDRO = [
   'vidro-luz',
-  'bg-white/70 dark:bg-white/[0.06]',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+  'bg-vidro/78 dark:bg-vidro/[0.06]',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-vidro/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /*
@@ -61,8 +61,8 @@ export const VIDRO = [
 */
 export const VIDRO_FLUTUANTE = [
   'vidro-luz vidro-luz-forte',
-  'bg-white/75 dark:bg-white/[0.09] backdrop-blur-xl backdrop-saturate-200',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+  'bg-vidro/86 dark:bg-vidro/[0.09] backdrop-blur-xl backdrop-saturate-200',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-vidro/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /**
@@ -71,8 +71,8 @@ export const VIDRO_FLUTUANTE = [
  */
 export const VIDRO_MIUDO = [
   'vidro-luz vidro-luz-miudo',
-  'bg-white/70 dark:bg-white/[0.06]',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+  'bg-vidro/78 dark:bg-vidro/[0.06]',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-vidro/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /*
@@ -81,7 +81,7 @@ export const VIDRO_MIUDO = [
   Mora aqui, e não em cada lugar, porque os contrastes da PALETA.md foram medidos com ela, e
   uma cópia que mudasse sozinha invalidaria a medição sem ninguém notar.
 */
-export const BOLHA = ['vidro-luz vidro-luz-miudo', 'bg-white/75 dark:bg-white/15'].join(' ')
+export const BOLHA = ['vidro-luz vidro-luz-miudo', 'bg-vidro/78 dark:bg-vidro/15'].join(' ')
 
 /**
  * A barra de abas do celular: miúda como a pílula, solta como o modal — ver
@@ -89,8 +89,8 @@ export const BOLHA = ['vidro-luz vidro-luz-miudo', 'bg-white/75 dark:bg-white/15
  */
 export const BARRA_DE_ABAS = [
   'vidro-luz vidro-luz-miudo vidro-luz-miudo-solto',
-  'bg-white/75 dark:bg-white/[0.09] backdrop-blur-xl backdrop-saturate-200',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+  'bg-vidro/86 dark:bg-vidro/[0.09] backdrop-blur-xl backdrop-saturate-200',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-vidro/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /**
@@ -100,8 +100,8 @@ export const BARRA_DE_ABAS = [
  */
 export const BARRA = [
   'vidro-barra',
-  'bg-white/60 dark:bg-white/[0.04]',
-  '[@media(prefers-reduced-transparency:reduce)]:bg-white/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
+  'bg-vidro/70 dark:bg-vidro/[0.04]',
+  '[@media(prefers-reduced-transparency:reduce)]:bg-vidro/95 dark:[@media(prefers-reduced-transparency:reduce)]:bg-slate-900',
 ].join(' ')
 
 /*

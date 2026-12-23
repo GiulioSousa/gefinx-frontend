@@ -49,6 +49,14 @@
   --color-linha: var(--tom-linha);
   --color-linha-no-vidro: var(--tom-linha-no-vidro);
   --color-trilho: var(--tom-trilho);
+
+  /*
+    O material do vidro tambem e um papel. Ate aqui o `vidro.ts` escrevia `bg-white/70`: branco
+    puro, a unica cor da interface que nenhuma troca de paleta alcancava. Agora e `bg-vidro/78`,
+    e o branco do tema escuro continua branco porque la o token vale `#fff` — o alfa some do
+    token e fica na classe, que e onde ele ja estava.
+  */
+  --color-vidro: var(--tom-vidro);
 }
 
 
@@ -61,19 +69,20 @@
   color-scheme: light;
 
   /* Os papéis de cor no tema claro. Ver o comentário acima do `@theme inline`. */
-  --tom-titulo: var(--color-slate-900);
-  --tom-rotulo: var(--color-slate-700);
-  --tom-neutro: var(--color-slate-600);
-  --tom-auxiliar: var(--color-slate-500);
-  --tom-negativo: var(--color-red-600);
-  --tom-marca: var(--color-emerald-700);
-  --tom-marca-plena: var(--color-emerald-600);
-  --tom-aviso: var(--color-amber-700);
-  --tom-contorno: var(--color-slate-300);
-  --tom-realce: var(--color-slate-100);
-  --tom-linha: var(--color-slate-100);
-  --tom-linha-no-vidro: color-mix(in oklab, var(--color-slate-900) 10%, transparent);
-  --tom-trilho: color-mix(in oklab, var(--color-slate-900) 10%, transparent);
+  --tom-titulo: oklch(0.185 0.055 259);
+  --tom-rotulo: oklch(0.3 0.038 259);
+  --tom-neutro: oklch(0.365 0.038 259);
+  --tom-auxiliar: oklch(0.395 0.038 259);
+  --tom-negativo: oklch(0.405 0.19 22);
+  --tom-marca: oklch(0.345 0.105 222);
+  --tom-marca-plena: oklch(0.405 0.115 218);
+  --tom-aviso: oklch(0.39 0.15 58);
+  --tom-contorno: oklch(0.75 0.045 259);
+  --tom-realce: oklch(0.885 0.03 259);
+  --tom-linha: oklch(0.885 0.03 259);
+  --tom-linha-no-vidro: color-mix(in oklab, oklch(0.18 0.055 259) 15%, transparent);
+  --tom-trilho: color-mix(in oklab, oklch(0.18 0.055 259) 15%, transparent);
+  --tom-vidro: oklch(0.838 0.038 259);
 
   /*
     A espessura do fio branco que contorna o vidro por fora.
@@ -139,6 +148,9 @@
   --tom-linha: var(--color-slate-800);
   --tom-linha-no-vidro: color-mix(in oklab, white 10%, transparent);
   --tom-trilho: color-mix(in oklab, white 10%, transparent);
+
+  /* Aqui o material continua sendo branco com alfa baixo, como sempre foi. */
+  --tom-vidro: #fff;
 }
 
 /*
@@ -168,7 +180,7 @@ html:has(dialog:modal) {
   vidro.
 */
 body {
-  background-color: #f6f8fb;
+  background-color: #8a96bf;
 }
 
 .dark body {
@@ -186,9 +198,9 @@ body::after {
 
 body::before {
   background:
-    linear-gradient(45deg, oklch(0.91 0.05 232 / 0.4) 0%, transparent 44%),
-    linear-gradient(45deg, transparent 56%, oklch(0.88 0.06 258 / 0.34) 100%),
-    linear-gradient(45deg, transparent 44%, oklch(1 0 0 / 0.5) 50%, transparent 56%);
+    linear-gradient(45deg, oklch(0.68 0.09 259 / 0.64) 0%, transparent 44%),
+    linear-gradient(45deg, transparent 56%, oklch(0.67 0.08 234 / 0.54) 100%),
+    linear-gradient(45deg, transparent 44%, oklch(1 0 0 / 0.36) 50%, transparent 56%);
 }
 
 .dark body::before {
@@ -357,7 +369,7 @@ body::after {
     border-radius: inherit;
     padding: 2.5px;
     pointer-events: none;
-    background-color: rgb(255 255 255);
+    background-color: oklch(0.965 0.016 259);
     background-image: linear-gradient(
       45deg,
       transparent 9%,
@@ -637,7 +649,7 @@ body::after {
     inset: auto 0 0 0;
     height: 1.5px;
     pointer-events: none;
-    background: rgb(255 255 255);
+    background: oklch(0.965 0.016 259);
   }
 
   .dark .vidro-barra::after {
