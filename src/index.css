@@ -77,6 +77,14 @@
   --color-positivo: var(--tom-positivo);
   --color-atencao: var(--tom-atencao);
   --color-positivo-fundo: var(--tom-positivo-fundo);
+
+  /*
+    A acao principal da tela — o botao flutuante de adicionar — fica no verde da marca nos dois
+    temas, a pedido do dono. E o unico papel que nao muda entre claro e escuro, por isso e
+    declarado uma vez so, no :root, e nao tem contraparte no .dark.
+  */
+  --color-acao-principal: var(--tom-acao-principal);
+  --color-acao-principal-forte: var(--tom-acao-principal-forte);
 }
 
 
@@ -123,6 +131,15 @@
     260, entao a separacao se mantem.
   */
   --tom-positivo-fundo: oklch(0.5 0.13 160);
+
+  /*
+    Nao muda com o tema: ver o comentario em `--color-acao-principal`. No claro o branco sobre
+    ele mede 3,66 e o botao fica a 1,57 do campo — abaixo do que a norma pediria nos dois casos,
+    e a escolha e do dono, que quis o mesmo verde do escuro. No escuro sao os mesmos 3,66, que
+    sempre foram, e 5,38 contra o campo.
+  */
+  --tom-acao-principal: var(--color-emerald-600);
+  --tom-acao-principal-forte: var(--color-emerald-700);
 
   /*
     A espessura do fio branco que contorna o vidro por fora.
