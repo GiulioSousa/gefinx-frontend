@@ -305,11 +305,13 @@ body::after {
   deles diz de onde vem a luz. Aqui há uma fonte, fixa na quina superior esquerda da janela, e
   dela saem três coisas:
 
-  - o **reflexo especular**, uma faixa clara em 45 graus. Ela é do tamanho da janela
-    (`background-attachment: fixed`), e não de cada cartão: com uma fonte de luz só, a faixa
-    atravessa a tela e cada peça mostra o pedaço que cai sobre ela. Presa ao cartão, ela se
-    repetiria igual em todos, como se cada um tivesse a própria lâmpada. Na tela de toque ela
-    sai, pelo custo da repintura na rolagem — ver o fim desta camada;
+  - o **reflexo especular**, uma faixa clara em 45 graus. No corpo da peça ela é do tamanho da
+    janela (`background-attachment: fixed`), e não de cada cartão: com uma fonte de luz só, a
+    faixa atravessa a tela e cada peça mostra o pedaço que cai sobre ela. Presa ao cartão, ela
+    se repetiria igual em todos, como se cada um tivesse a própria lâmpada. Na tela de toque ela
+    sai, pelo custo da repintura na rolagem — ver o fim desta camada. **Na borda do tema escuro
+    é o contrário, e de propósito**: ali ela é presa à peça, para os três feixes caberem na
+    borda de cada cartão — ver o comentário da borda 2;
   - o **aro**, que acende forte na quina de onde a luz vem e vai apagando ate a quina oposta.
     A queda e de uma vez so: se o aro voltasse a acender na quina de baixo, como ja tentamos, a
     aresta de cima apagaria para a direita enquanto a de baixo acenderia para a direita, e as
@@ -451,9 +453,17 @@ body::after {
     O fundo é preto chapado — é o escuro entre os dois fios brancos que dá a espessura, e não
     um gradiente. Por cima passam dois reflexos em 45 graus, da
     mesma fonte de luz do cartão, mas em faixas próprias: uma antes e outra depois da faixa do
-    corpo. Como as três são `fixed`, pertencem à janela e não à peça — por isso as três ficam
-    paralelas e na mesma proporção em qualquer cartão da tela, e é por isso que a borda acende
-    em pontos diferentes conforme a peça está mais acima ou mais abaixo.
+    corpo.
+
+    **A borda é a exceção ao `fixed` desta camada.** O corpo continua preso à janela; a borda
+    não. Enquanto estava, o gradiente tinha o tamanho da janela e um cartão só interceptava uma
+    fatia dele: medindo o brilho ao longo da borda de cima do cartão Saldo, o anel ficava em 185
+    de ponta a ponta com um pico único de 236. Dois feixes tocavam a peça e só um aparecia de
+    verdade. Presa ao cartão, a diagonal é a do próprio cartão e as três faixas caem sempre
+    dentro dele: a mesma medição passou a dar três picos, dois na aresta de cima e um na
+    esquerda. O preço é que todos os cartões acendem igual, como se cada um tivesse a própria
+    lâmpada — e foi o que o dono pediu, ao ver que faltavam dois feixes. De quebra, sai o custo
+    de repintura descrito no fim desta camada, que é justamente o do `fixed`.
 
     As posições: 20%, 50% e 80% da diagonal. O corpo da peça acende só nas duas de fora, com
     faixas mais largas e muito mais fracas — é a mesma luz atravessando o vidro e batendo na
@@ -489,7 +499,7 @@ body::after {
       oklch(1 0 0 / 0.95) 80%,
       transparent 83.5%
     );
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
   /* Quem flutua está mais perto da luz: vidro mais grosso, aro e reflexo mais fortes. */
@@ -533,7 +543,7 @@ body::after {
       oklch(1 0 0 / 0.95) 80%,
       transparent 83.5%
     );
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
   /*
@@ -636,7 +646,7 @@ body::after {
       oklch(1 0 0 / 0.95) 80%,
       transparent 83.5%
     );
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
 
