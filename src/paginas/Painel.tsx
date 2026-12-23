@@ -27,9 +27,9 @@ const CATEGORIAS_NO_PAINEL = 5
 
 /*
   As cores das barras são as mesmas do relatório, e por isso não são escolhidas de novo aqui:
-  emerald-600 com red-600 no claro, red-500 no escuro. Ver o comentário em Relatorios.tsx.
+  Ver o comentário em Relatorios.tsx.
 */
-const COR_RECEITA = 'bg-marca-fundo'
+const COR_RECEITA = 'bg-positivo-fundo'
 const COR_DESPESA = 'bg-red-600 dark:bg-red-500'
 
 function formatarMoeda(valor: number): string {
@@ -251,7 +251,7 @@ export function Painel() {
                 <Indicador
                   rotulo="Receitas"
                   valor={movimentacao.totais.totalReceitas}
-                  classeDoValor="text-emerald-600 dark:text-emerald-400"
+                  classeDoValor="text-positivo"
                   fatia={fatia(movimentacao.totais.totalReceitas, movimentacao.totais)}
                   classeDaBarra={COR_RECEITA}
                 />
@@ -395,7 +395,7 @@ function ResumoDoRelatorio({ meses }: { meses: MesDoRelatorio[] | null }) {
           {recentes.map((mes, indice) => (
             <tr key={mes.mes} className={indice === 0 ? 'font-medium' : ''}>
               <td className="py-2 pr-2 whitespace-nowrap text-neutro">{mesDaTabela(mes.mes)}</td>
-              <td className="hidden px-2 py-2 text-right text-emerald-600 sm:table-cell dark:text-emerald-400">
+              <td className="hidden px-2 py-2 text-right text-positivo sm:table-cell">
                 {formatarMoeda(mes.receitas)}
               </td>
               <td className="hidden px-2 py-2 text-right text-negativo sm:table-cell">

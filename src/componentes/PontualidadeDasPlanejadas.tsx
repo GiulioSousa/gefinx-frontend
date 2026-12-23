@@ -112,7 +112,7 @@ export function PontualidadeDasPlanejadas({ meses }: { meses: number }) {
   )
 }
 
-const COR_NO_PRAZO = 'bg-marca-fundo'
+const COR_NO_PRAZO = 'bg-positivo-fundo'
 const COR_COM_ATRASO = 'bg-amber-500'
 const COR_VENCIDA = 'bg-red-600 dark:bg-red-500'
 

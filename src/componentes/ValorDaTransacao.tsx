@@ -27,7 +27,7 @@ export function ValorDaTransacao({
     tipo === 'TRANSFERENCIA'
       ? 'text-neutro'
       : tipo === 'RECEITA'
-        ? 'text-emerald-600 dark:text-emerald-400'
+        ? 'text-positivo'
         : 'text-negativo'
 
   const sinal = tipo === 'TRANSFERENCIA' ? '' : tipo === 'RECEITA' ? '+ ' : '- '

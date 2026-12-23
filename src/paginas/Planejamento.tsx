@@ -62,8 +62,8 @@ function porcentagem(parte: number, todo: number): number {
   atenção para os outros.
 */
 const SELO: Record<SituacaoDaDespesa, { rotulo: string; classe: string } | null> = {
-  VENCE_HOJE: { rotulo: 'Vence hoje', classe: 'text-orange-700 dark:text-orange-400' },
-  COBERTA: { rotulo: 'Coberta', classe: 'text-marca' },
+  VENCE_HOJE: { rotulo: 'Vence hoje', classe: 'text-atencao' },
+  COBERTA: { rotulo: 'Coberta', classe: 'text-positivo' },
   EM_ANDAMENTO: null,
   SEM_DIAS_DE_TRABALHO: { rotulo: 'Sem dias de trabalho', classe: 'text-aviso' },
   ATRASADA: { rotulo: 'Atrasada', classe: 'text-negativo' },
@@ -819,7 +819,7 @@ function CartaoDoDizimo({
         <button type="button" onClick={aoAbrir} className={`${LINHA_TOCAVEL} block w-full space-y-1 p-4 text-left`}>
           <span className="flex items-start justify-between gap-3">
             <span className="font-medium text-titulo">{dizimo.descricao}</span>
-            <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-marca">
+            <span className="shrink-0 rounded-full border border-current px-2 text-xs font-medium text-positivo">
               {dizimo.devido + dizimo.anterior > 0 ? 'Quitado' : 'Nada devido'}
             </span>
           </span>
@@ -929,7 +929,7 @@ function CartaoDaMeta({ plano, contasDeFora }: { plano: Plano; contasDeFora: Con
       <dl className="mt-4 space-y-2 border-t border-slate-900/10 pt-3 text-sm dark:border-white/10">
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-neutro">Receitas de hoje</dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-marca">
+          <dd className="shrink-0 font-semibold tabular-nums text-positivo">
             {formatarMoeda(plano.receitasDeHoje)}
           </dd>
         </div>
@@ -1008,7 +1008,7 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
         </div>
         <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
           <dt className="text-auxiliar">O saldo cobre</dt>
-          <dd className="shrink-0 font-semibold tabular-nums text-marca sm:mt-0.5 sm:text-xl">
+          <dd className="shrink-0 font-semibold tabular-nums text-positivo sm:mt-0.5 sm:text-xl">
             {formatarMoeda(coberto)}
           </dd>
         </div>
@@ -1016,7 +1016,7 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
           <dt className="text-auxiliar">Falta</dt>
           <dd
             className={`shrink-0 font-semibold tabular-nums sm:mt-0.5 sm:text-xl ${
-              falta > 0 ? 'text-titulo' : 'text-marca'
+              falta > 0 ? 'text-titulo' : 'text-positivo'
             }`}
           >
             {formatarMoeda(falta)}
@@ -1038,7 +1038,7 @@ function ResumoDoPlano({ plano }: { plano: Plano }) {
           </span>
         )}
         {vencemHoje > 0 && (
-          <span className="font-medium text-orange-700 dark:text-orange-400">
+          <span className="font-medium text-atencao">
             {atrasadas > 0 && '· '}
             {vencemHoje} {vencemHoje === 1 ? 'vence' : 'vencem'} hoje
           </span>

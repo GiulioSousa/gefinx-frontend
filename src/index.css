@@ -67,6 +67,16 @@
   --color-marca-fundo: var(--tom-marca-fundo);
   --color-marca-fundo-forte: var(--tom-marca-fundo-forte);
   --color-foco: var(--tom-foco);
+
+  /*
+    As cores de significado, que nao sao marca: verde e sucesso, vermelho e erro, ambar e laranja
+    sao aviso. A Etapa 59 as deixou de fora da camada e quebrou duas sem ninguem ver — o valor
+    positivo caiu para 2,07 de contraste sobre o cartao azul, e a urgencia para 2,96. Agora sao
+    papeis, e foram remedidas. No escuro valem o que sempre valeram.
+  */
+  --color-positivo: var(--tom-positivo);
+  --color-atencao: var(--tom-atencao);
+  --color-positivo-fundo: var(--tom-positivo-fundo);
 }
 
 
@@ -103,6 +113,16 @@
   --tom-marca-fundo: oklch(0.52 0.12 218);
   --tom-marca-fundo-forte: oklch(0.455 0.115 220);
   --tom-foco: oklch(0.49 0.12 219);
+  --tom-positivo: oklch(0.385 0.115 158);
+  --tom-atencao: oklch(0.44 0.165 48);
+
+  /*
+    O verde de preenchimento, para barra e serie de grafico, nao e o mesmo do texto: aqui o alvo
+    sao os 3:1 que a norma pede para objeto grafico, e nao os 4,5 do texto. A 0,50 mede 3,11
+    sobre o cartao e fica a 236 do vermelho da despesa em deuteranopia — o par original media
+    260, entao a separacao se mantem.
+  */
+  --tom-positivo-fundo: oklch(0.5 0.13 160);
 
   /*
     A espessura do fio branco que contorna o vidro por fora.
@@ -176,6 +196,9 @@
   --tom-marca-fundo: var(--color-emerald-600);
   --tom-marca-fundo-forte: var(--color-emerald-700);
   --tom-foco: var(--color-emerald-500);
+  --tom-positivo: var(--color-emerald-400);
+  --tom-atencao: var(--color-orange-400);
+  --tom-positivo-fundo: var(--color-emerald-600);
 }
 
 /*

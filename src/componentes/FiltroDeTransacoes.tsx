@@ -120,7 +120,7 @@ export function FiltroDeTransacoes({ filtro, contas, categorias, aoAplicar, aoCa
           <button
             type="button"
             onClick={() => setRascunho({})}
-            className="ml-auto text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+            className="ml-auto text-sm font-medium text-positivo hover:underline"
           >
             Limpar filtros
           </button>

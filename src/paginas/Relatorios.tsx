@@ -30,15 +30,17 @@ type Quantidade = (typeof QUANTIDADES)[number]
 const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 
 /*
-  As cores das barras foram conferidas pelo validador de paleta (skill dataviz), contra a
-  superfície de cada tema: emerald-600 com red-600 no claro (ΔE 9,0 para deuteranopia) e
-  emerald-600 com red-500 no escuro (ΔE 10,1). Os tons de texto do escuro, emerald-400 e
+  As cores das barras foram conferidas contra a superfície de cada tema. No escuro continua o
+  par de sempre, emerald-600 com red-500 (ΔE 10,1 para deuteranopia), conferido pelo validador
+  de paleta (skill dataviz). No claro o verde desceu junto com a paleta azul da Etapa 59:
+  `positivo-fundo` mede 3,11 sobre o cartão, o mínimo da norma para objeto gráfico, e fica a
+  236 do red-600 em deuteranopia, onde o emerald-600 ficava a 260. Os tons de texto do escuro, emerald-400 e
   red-400, ficam claros demais para preenchimento e reprovam na faixa de luminosidade.
   Mesmo passando, a cor nunca é o único canal: há legenda, o tooltip diz o nome, e a tabela
   abaixo traz todos os números.
 */
 const COR: Record<Tipo, string> = {
-  RECEITA: 'bg-marca-fundo',
+  RECEITA: 'bg-positivo-fundo',
   DESPESA: 'bg-red-600 dark:bg-red-500',
 }
 const ROTULO: Record<Tipo, string> = { RECEITA: 'Receitas', DESPESA: 'Despesas' }
